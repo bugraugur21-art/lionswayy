@@ -1,0 +1,2660 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LIONSWAY — Football Intelligence Lab</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #080b0f;
+      --panel: #10161d;
+      --txt: #e6edf3;
+      --muted: #8996a3;
+      --line: #1e2833;
+      --gold: #d9b36d;
+      --gold-bright: #f2d594;
+      --green: #68c996;
+      --red: #e06c75;
+      --sky: #79b8ff;
+    }
+
+    @keyframes ambientGlow {
+      0%, 100% {
+        opacity: 0.72;
+        transform: translateY(0px) scale(1);
+      }
+      50% {
+        opacity: 1;
+        transform: translateY(-4px) scale(1.015);
+      }
+    }
+
+    @keyframes stageReveal {
+      from {
+        opacity: 0;
+        transform: translateY(14px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .stage-enter {
+      animation: stageReveal 0.48s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: radial-gradient(ellipse at 50% -20%, #2b353e, transparent 48%), var(--bg);
+      color: var(--txt);
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      font-size: 14px;
+      line-height: 1.5;
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, input, select, textarea { font: inherit; }
+    button { cursor: pointer; }
+    .hide { display: none !important; }
+    .mono { font-family: 'JetBrains Mono', monospace; font-variant-numeric: tabular-nums; }
+
+    /* AÇILIŞ EKRANI (ASLAN AMBLEMİ) */
+    #intro {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: radial-gradient(circle at 50% 45%, #2b2316, #0f1318 52%, #06080b 100%);
+      display: grid;
+      place-items: center;
+      padding: 20px;
+      transition: opacity 0.45s ease;
+    }
+
+    .intro { text-align: center; max-width: 420px; }
+
+    .lion {
+      width: 196px;
+      height: 196px;
+      border: 1.5px solid #a68449;
+      border-radius: 50%;
+      background: radial-gradient(circle, #382e1d, #0f1419 72%);
+      display: grid;
+      place-items: center;
+      margin: 0 auto;
+      box-shadow: 0 0 90px rgba(217, 179, 109, 0.22);
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s ease, border-color 0.35s ease;
+    }
+
+    .lion:hover {
+      transform: scale(1.06);
+      border-color: var(--gold-bright);
+      box-shadow: 0 0 115px rgba(217, 179, 109, 0.45);
+    }
+
+    .lion svg {
+      width: 116px;
+      height: 116px;
+      stroke: #efd9a8;
+      fill: none;
+      stroke-width: 1.7;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .intro h1 {
+      font-family: 'Cinzel', serif;
+      letter-spacing: 11px;
+      font-size: 32px;
+      margin: 24px 0 4px 11px;
+      color: #fff;
+    }
+
+    .intro small {
+      color: var(--gold);
+      letter-spacing: 4px;
+      font-size: 11px;
+      font-weight: 600;
+      display: block;
+    }
+
+    .intro p {
+      font-size: 11px;
+      color: #9aa5b1;
+      letter-spacing: 2.5px;
+      margin-top: 32px;
+      padding: 9px 18px;
+      border: 1px solid rgba(217, 179, 109, 0.3);
+      border-radius: 999px;
+      display: inline-block;
+      background: rgba(217, 179, 109, 0.06);
+    }
+
+    /* ÜST BAŞLIK & NAVİGASYON */
+    header {
+      height: 72px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(9, 12, 16, 0.92);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 4vw;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      cursor: pointer;
+    }
+
+    .mark {
+      width: 40px;
+      height: 40px;
+      border: 1px solid #8c7041;
+      border-radius: 50%;
+      background: radial-gradient(circle, #2a2216, #0f1419);
+      display: grid;
+      place-items: center;
+      box-shadow: 0 0 20px rgba(217, 179, 109, 0.15);
+    }
+
+    .mark svg {
+      width: 24px;
+      height: 24px;
+      stroke: var(--gold-bright);
+      fill: none;
+      stroke-width: 1.8;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .brand b {
+      font-family: 'Cinzel', serif;
+      letter-spacing: 3px;
+      font-size: 15px;
+      color: #fff;
+    }
+
+    .brand small {
+      display: block;
+      font-size: 9px;
+      letter-spacing: 2px;
+      color: var(--muted);
+    }
+
+    nav {
+      display: flex;
+      gap: 6px;
+      background: #0b0f14;
+      padding: 4px;
+      border-radius: 10px;
+      border: 1px solid var(--line);
+    }
+
+    nav button {
+      background: transparent;
+      color: #aeb8c1;
+      border: 1px solid transparent;
+      border-radius: 7px;
+      padding: 8px 14px;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 1px;
+      transition: 0.2s;
+    }
+
+    nav button.active, nav button:hover {
+      color: var(--gold-bright);
+      border-color: #6d5632;
+      background: rgba(217, 179, 109, 0.1);
+    }
+
+    .status {
+      color: var(--green);
+      font-size: 10px;
+      letter-spacing: 1.2px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--green);
+      box-shadow: 0 0 8px var(--green);
+    }
+
+    /* ANA KONTEYNER */
+    main {
+      max-width: 1380px;
+      margin: 0 auto;
+      padding: 32px 4vw 70px;
+    }
+
+    .eyebrow {
+      font-size: 10px;
+      color: var(--gold);
+      letter-spacing: 2.5px;
+      font-weight: 600;
+    }
+
+    .hero {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 16px;
+      margin-bottom: 24px;
+      padding: 20px 24px;
+      border-radius: 18px;
+      background:
+        radial-gradient(circle at 88% 15%, rgba(217, 179, 109, 0.14), transparent 45%),
+        radial-gradient(circle at 12% 90%, rgba(104, 201, 150, 0.06), transparent 45%),
+        linear-gradient(145deg, rgba(22, 29, 38, 0.92), rgba(12, 17, 23, 0.95));
+      border: 1px solid rgba(217, 179, 109, 0.22);
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero::after {
+      content: "";
+      position: absolute;
+      inset: -40% -10% auto auto;
+      width: 220px;
+      height: 220px;
+      background: radial-gradient(circle, rgba(217, 179, 109, 0.12), transparent 70%);
+      pointer-events: none;
+      animation: ambientGlow 6s ease-in-out infinite;
+    }
+
+    .hero h1 {
+      font-size: 32px;
+      line-height: 1.15;
+      margin: 6px 0;
+      color: #fff;
+      font-weight: 700;
+      background: linear-gradient(110deg, #ffffff 30%, #f1d8a5 85%, #d9b36d 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .hero p {
+      color: var(--muted);
+      font-size: 13px;
+      margin: 0;
+    }
+
+    .tag {
+      border: 1px solid #6d5632;
+      color: var(--gold-bright);
+      background: rgba(217, 179, 109, 0.06);
+      border-radius: 30px;
+      padding: 7px 14px;
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 1.2px;
+      white-space: nowrap;
+    }
+
+    .panel {
+      background: linear-gradient(155deg, #151c24, #0f141a);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 22px;
+      box-shadow: 0 12px 35px rgba(0, 0, 0, 0.35);
+      transition: border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .panel:hover {
+      border-color: rgba(217, 179, 109, 0.34);
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.44);
+    }
+
+    .head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .head b {
+      font-size: 12px;
+      letter-spacing: 1.2px;
+      color: #fff;
+    }
+
+    .head small {
+      font-size: 10px;
+      color: var(--muted);
+      letter-spacing: 0.5px;
+    }
+
+    /* ANASAYFA IZGARASI */
+    .homegrid {
+      display: grid;
+      grid-template-columns: 1.5fr 0.85fr;
+      gap: 18px;
+      align-items: start;
+    }
+
+    .fixtures {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    .fixture {
+      background: #0b1015;
+      color: var(--txt);
+      border: 1px solid var(--line);
+      border-radius: 11px;
+      padding: 14px;
+      text-align: left;
+      transition: 0.22s ease;
+    }
+
+    .fixture:hover {
+      border-color: var(--gold);
+      background: #0f161d;
+      transform: translateY(-2px);
+    }
+
+    .fixture small {
+      display: block;
+      color: var(--gold);
+      font-size: 10px;
+      margin-bottom: 10px;
+    }
+
+    .clubs {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      gap: 6px;
+      align-items: center;
+      font-size: 12px;
+      font-weight: 700;
+      color: #fff;
+    }
+
+    .clubs span:last-child { text-align: right; }
+
+    .vs {
+      font-size: 9px;
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    .fixture em {
+      display: block;
+      font-style: normal;
+      color: var(--muted);
+      font-size: 10px;
+      margin-top: 12px;
+    }
+
+    .fixture:hover em { color: var(--gold-bright); }
+
+    .week-bar {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 10px;
+      margin-bottom: 14px;
+      scrollbar-width: thin;
+      scrollbar-color: #6d5632 #0b1015;
+    }
+
+    .week-btn {
+      background: #0b1015;
+      color: var(--muted);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 7px 12px;
+      font-size: 11px;
+      font-weight: 600;
+      white-space: nowrap;
+      transition: 0.2s;
+    }
+
+    .week-btn:hover {
+      border-color: var(--gold);
+      color: var(--txt);
+    }
+
+    .week-btn.active {
+      background: linear-gradient(100deg, #b88d49, #e7cb8d);
+      color: #17130c;
+      border-color: var(--gold-bright);
+      font-weight: 800;
+    }
+
+    .week-btn.done {
+      border-color: rgba(104, 201, 150, 0.35);
+    }
+
+    .score-cols {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      margin-top: 10px;
+      padding-top: 9px;
+      border-top: 1px dashed #222d37;
+    }
+
+    .sc-box {
+      background: #121820;
+      border: 1px solid #1e2833;
+      border-radius: 7px;
+      padding: 5px 8px;
+      text-align: center;
+    }
+
+    .sc-box span {
+      display: block;
+      font-size: 9px;
+      color: var(--muted);
+      letter-spacing: 0.6px;
+    }
+
+    .sc-box b {
+      font-size: 12px;
+      color: var(--gold-bright);
+    }
+
+    .hit-badge {
+      display: inline-block;
+      margin-top: 7px;
+      padding: 2px 7px;
+      border-radius: 5px;
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+    }
+
+    .hit-exact { background: rgba(104, 201, 150, 0.16); color: var(--green); border: 1px solid rgba(104, 201, 150, 0.4); }
+    .hit-outcome { background: rgba(217, 179, 109, 0.16); color: var(--gold-bright); border: 1px solid rgba(217, 179, 109, 0.4); }
+    .hit-miss { background: rgba(224, 108, 117, 0.12); color: var(--red); border: 1px solid rgba(224, 108, 117, 0.3); }
+
+    .res-form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin-top: 14px;
+    }
+
+    .stat-input-row {
+      display: grid;
+      grid-template-columns: 1fr 130px 1fr;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 0;
+      border-bottom: 1px solid #1c252e;
+      font-size: 11px;
+    }
+
+    .stat-input-row input {
+      width: 100%;
+      background: #121820;
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      padding: 6px 8px;
+      color: #fff;
+      text-align: center;
+      font-weight: 600;
+      outline: none;
+    }
+
+    .stat-input-row input:focus {
+      border-color: var(--gold);
+    }
+
+    .stat-input-row span {
+      text-align: center;
+      color: var(--muted);
+      font-size: 10px;
+      letter-spacing: 0.4px;
+    }
+
+    .smart-paste-box {
+      width: 100%;
+      min-height: 92px;
+      background: #090e13;
+      border: 1px dashed #6d5632;
+      border-radius: 10px;
+      padding: 10px 12px;
+      color: var(--txt);
+      font-size: 11px;
+      resize: vertical;
+      outline: none;
+    }
+
+    .smart-paste-box:focus {
+      border-color: var(--gold-bright);
+    }
+
+    .toast-msg {
+      margin-top: 12px;
+      padding: 10px 14px;
+      border-radius: 9px;
+      background: rgba(104, 201, 150, 0.14);
+      border: 1px solid rgba(104, 201, 150, 0.4);
+      color: var(--green);
+      font-size: 11px;
+      font-weight: 600;
+    }
+
+    .tiles {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .tile {
+      background: #0b1015;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 12px;
+    }
+
+    .tile strong {
+      font-size: 22px;
+      color: var(--gold-bright);
+      display: block;
+    }
+
+    .tile small {
+      font-size: 9px;
+      color: var(--muted);
+      letter-spacing: 0.8px;
+    }
+
+    .quick { margin-top: 20px; }
+
+    .quick-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid #1e2730;
+      padding: 9px 0;
+      font-size: 12px;
+    }
+
+    .quick-row b { color: var(--gold); }
+
+    /* VERİLER TABLOSU */
+    .tablewrap { overflow-x: auto; }
+
+    table {
+      border-collapse: collapse;
+      width: 100%;
+      font-size: 12px;
+      white-space: nowrap;
+    }
+
+    th {
+      font-size: 10px;
+      color: var(--muted);
+      text-align: right;
+      padding: 11px 10px;
+      border-bottom: 1px solid var(--line);
+      letter-spacing: 0.5px;
+    }
+
+    th:nth-child(2), td:nth-child(2) { text-align: left; }
+
+    td {
+      text-align: right;
+      padding: 11px 10px;
+      border-bottom: 1px solid #1c252e;
+    }
+
+    tr:hover td { background: rgba(217, 179, 109, 0.03); }
+
+    .rank {
+      color: var(--gold);
+      font-weight: 700;
+    }
+
+    .toggle {
+      display: flex;
+      gap: 4px;
+      background: #090e13;
+      padding: 4px;
+      border-radius: 9px;
+      border: 1px solid var(--line);
+    }
+
+    .toggle button {
+      background: none;
+      border: 0;
+      color: var(--muted);
+      font-size: 10px;
+      font-weight: 600;
+      padding: 7px 12px;
+      border-radius: 6px;
+      transition: 0.2s;
+    }
+
+    .toggle button.active {
+      background: #4b3a20;
+      color: var(--gold-bright);
+    }
+
+    /* MAÇ ANALİZ EKRANI */
+    .back {
+      background: none;
+      border: 0;
+      color: var(--gold);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 1px;
+      padding: 0;
+      margin-bottom: 16px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .back:hover { color: var(--gold-bright); }
+
+    .banner {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      background: #0b1015;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 20px;
+      text-align: center;
+    }
+
+    .banner b {
+      font-size: 20px;
+      color: #fff;
+    }
+
+    .banner small {
+      display: block;
+      color: var(--gold);
+      font-size: 10px;
+      letter-spacing: 1.5px;
+      margin-bottom: 4px;
+    }
+
+    .banner strong {
+      color: var(--muted);
+      font-size: 11px;
+      letter-spacing: 2px;
+      padding: 6px 12px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+    }
+
+    .compare {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin-top: 16px;
+    }
+
+    .teamcard {
+      background: #0b1015;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 16px;
+    }
+
+    .teamcard h3 {
+      font-size: 12px;
+      margin: 0 0 12px;
+      color: var(--muted);
+      letter-spacing: 0.8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .rowstat {
+      display: flex;
+      justify-content: space-between;
+      border-top: 1px solid #1c252e;
+      padding: 8px 0;
+      font-size: 11px;
+    }
+
+    .rowstat span:first-child { color: var(--muted); }
+    .rowstat b { color: #e9d4a7; }
+
+    .controls-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin-top: 16px;
+    }
+
+    .control-box {
+      background: #0b1015;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 15px;
+    }
+
+    .control-box h4 {
+      margin: 0 0 10px;
+      font-size: 11px;
+      color: var(--gold);
+      letter-spacing: 1px;
+    }
+
+    .slider-row {
+      margin-bottom: 10px;
+    }
+
+    .slider-row:last-child { margin-bottom: 0; }
+
+    .slider-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--gold);
+      cursor: pointer;
+    }
+
+    .odds-inputs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .odd-field {
+      background: #121820;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 8px;
+    }
+
+    .odd-field label {
+      display: block;
+      font-size: 10px;
+      color: var(--muted);
+      margin-bottom: 3px;
+    }
+
+    .odd-field input {
+      width: 100%;
+      background: transparent;
+      border: 0;
+      color: #fff;
+      font-weight: 700;
+      font-size: 13px;
+      outline: none;
+    }
+
+    .hint {
+      border: 1px solid #65502e;
+      background: rgba(217, 179, 109, 0.08);
+      color: #e4cfa0;
+      padding: 12px 14px;
+      border-radius: 10px;
+      font-size: 11px;
+      margin-top: 15px;
+      line-height: 1.5;
+    }
+
+    .action {
+      background: linear-gradient(100deg, #b88d49, #e7cb8d);
+      color: #17130c;
+      border: 0;
+      border-radius: 10px;
+      padding: 13px 22px;
+      font-weight: 800;
+      font-size: 12px;
+      letter-spacing: 1px;
+      box-shadow: 0 6px 20px rgba(217, 179, 109, 0.25);
+      transition: 0.2s;
+    }
+
+    .action:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 8px 25px rgba(217, 179, 109, 0.38);
+    }
+
+    .right {
+      display: flex;
+      justify-content: flex-end;
+      margin-top: 16px;
+    }
+
+    .probs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .prob {
+      background: #0a1015;
+      border: 1px solid var(--line);
+      border-radius: 11px;
+      padding: 14px;
+    }
+
+    .prob small {
+      color: var(--muted);
+      font-size: 10px;
+      display: block;
+    }
+
+    .prob b {
+      display: block;
+      font-size: 26px;
+      color: var(--gold-bright);
+      margin: 4px 0;
+    }
+
+    .prob em {
+      font-size: 11px;
+      color: var(--muted);
+      font-style: normal;
+      display: block;
+    }
+
+    .bar {
+      height: 5px;
+      background: #222d37;
+      margin-top: 10px;
+      border-radius: 99px;
+      overflow: hidden;
+    }
+
+    .bar i {
+      height: 100%;
+      display: block;
+      background: linear-gradient(90deg, #b88d49, var(--gold-bright));
+    }
+
+    .ev-badge {
+      display: inline-block;
+      margin-top: 8px;
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-size: 10px;
+      font-weight: 700;
+    }
+
+    .ev-pos {
+      background: rgba(104, 201, 150, 0.14);
+      color: var(--green);
+      border: 1px solid rgba(104, 201, 150, 0.35);
+    }
+
+    .ev-neg {
+      background: rgba(137, 150, 163, 0.1);
+      color: var(--muted);
+      border: 1px solid rgba(137, 150, 163, 0.25);
+    }
+
+    .twocol {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-top: 18px;
+    }
+
+    .market {
+      padding: 11px 13px;
+      background: #0b1015;
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .market small {
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 500;
+    }
+
+    .market b {
+      color: var(--gold-bright);
+      font-size: 12px;
+    }
+
+    .score {
+      display: flex;
+      justify-content: space-between;
+      border-bottom: 1px solid #1c252e;
+      padding: 9px 6px;
+      font-size: 12px;
+    }
+
+    .score b { color: var(--gold); }
+
+    .form-box {
+      background: #0b1015;
+      border: 1px solid var(--line);
+      border-radius: 11px;
+      padding: 13px;
+      margin-top: 12px;
+    }
+
+    .form-team-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 0;
+      border-bottom: 1px solid #1c252e;
+    }
+
+    .form-team-row:last-child { border-bottom: 0; }
+
+    .form-pills {
+      display: flex;
+      gap: 5px;
+      align-items: center;
+    }
+
+    .fpill {
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      display: grid;
+      place-items: center;
+      font-size: 10px;
+      font-weight: 800;
+    }
+
+    .fpill-W { background: rgba(104, 201, 150, 0.18); color: var(--green); border: 1px solid rgba(104, 201, 150, 0.45); }
+    .fpill-D { background: rgba(217, 179, 109, 0.18); color: var(--gold-bright); border: 1px solid rgba(217, 179, 109, 0.45); }
+    .fpill-L { background: rgba(224, 108, 117, 0.16); color: var(--red); border: 1px solid rgba(224, 108, 117, 0.4); }
+
+    .analysis-comment {
+      margin-top: 14px;
+      background: #0b1015;
+      border: 1px solid #2b3846;
+      border-left: 3px solid var(--gold);
+      border-radius: 10px;
+      padding: 13px 15px;
+      font-size: 12px;
+      color: #d6dfe8;
+      line-height: 1.65;
+    }
+
+    .verdict-banner {
+      margin-top: 16px;
+      padding: 14px 16px;
+      border-radius: 11px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .verdict-val {
+      background: rgba(104, 201, 150, 0.1);
+      border: 1px solid rgba(104, 201, 150, 0.35);
+      color: var(--green);
+    }
+
+    .verdict-noval {
+      background: rgba(224, 108, 117, 0.08);
+      border: 1px solid rgba(224, 108, 117, 0.3);
+      color: var(--red);
+    }
+
+    .footnote {
+      font-size: 10px;
+      color: var(--muted);
+      margin-top: 12px;
+      padding-top: 8px;
+      border-top: 1px dashed #222d37;
+    }
+
+    .source {
+      font-size: 10px;
+      color: var(--muted);
+      margin-top: 16px;
+      line-height: 1.5;
+    }
+
+    footer {
+      max-width: 1380px;
+      margin: 0 auto;
+      padding: 0 4vw 30px;
+      color: #687580;
+      font-size: 10px;
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    @media (max-width: 920px) {
+      .homegrid { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 680px) {
+      body { overflow-x: hidden; }
+      header {
+        height: auto;
+        min-height: 68px;
+        flex-wrap: wrap;
+        padding: 10px 4vw;
+      }
+      nav {
+        order: 3;
+        width: 100%;
+        justify-content: center;
+      }
+      nav button {
+        min-height: 44px;
+        flex: 1;
+      }
+      .week-btn {
+        min-height: 42px;
+        padding: 9px 14px;
+      }
+      .stat-input-row input, .odd-field input {
+        min-height: 40px;
+        font-size: 14px;
+      }
+      .hero { display: block; }
+      .tag { display: inline-block; margin-top: 12px; }
+      .panel { padding: 15px; }
+      .head { flex-wrap: wrap; }
+      .fixtures { grid-template-columns: 1fr; gap: 10px; }
+      .clubs { font-size: 13px; }
+      .compare, .twocol, .controls-grid, .res-form-grid { grid-template-columns: 1fr; }
+      .probs { gap: 8px; grid-template-columns: 1fr; }
+      .prob { padding: 12px; }
+      .prob b { font-size: 22px; }
+      .banner { padding: 14px; gap: 6px; }
+      .banner b { font-size: 14px; word-break: break-word; }
+      .action { width: 100%; text-align: center; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- AÇILIŞ SAYFASI: ASLAN AMBLEMİ -->
+  <div id="intro">
+    <div class="intro">
+      <button class="lion" id="enter" aria-label="Lionsway'e gir">
+        <svg viewBox="0 0 100 100">
+          <path d="M50 6 65 15 82 17 85 35 94 50 83 65 80 83 63 85 50 95 37 85 20 83 17 65 6 50 15 35 18 17 35 15Z" />
+          <path d="M30 35 40 27 50 33 60 27 70 35 67 52 58 61 50 64 42 61 33 52Z" />
+          <path d="M35 43 44 46M65 43 56 46" />
+          <path d="M45 55 50 51 55 55" />
+          <path d="M36 69 50 75 64 69" />
+          <path d="M50 15V25M25 26L33 31M75 26L67 31" />
+        </svg>
+      </button>
+      <h1>LIONSWAY</h1>
+      <small>THE PATH OF INTELLIGENCE</small>
+      <p>ASLANA TIKLA · ANALİZ DÜNYASINA GİR</p>
+    </div>
+  </div>
+
+  <!-- ÜST BAŞLIK -->
+  <header>
+    <div class="brand" id="brand">
+      <div class="mark">
+        <svg viewBox="0 0 100 100">
+          <path d="M50 6 65 15 82 17 85 35 94 50 83 65 80 83 63 85 50 95 37 85 20 83 17 65 6 50 15 35 18 17 35 15Z" />
+          <path d="M30 35 40 27 50 33 60 27 70 35 67 52 58 61 50 64 42 61 33 52Z" />
+          <path d="M35 43 44 46M65 43 56 46M45 55 50 51 55 55" />
+        </svg>
+      </div>
+      <div>
+        <b>LIONSWAY</b>
+        <small>FOOTBALL INTELLIGENCE LAB</small>
+      </div>
+    </div>
+
+    <nav>
+      <button class="active" data-page="home">ANASAYFA</button>
+      <button data-page="data">VERİLER</button>
+    </nav>
+
+    <div class="status mono">
+      <span class="dot"></span>
+      <span id="headerWeekBadge">13. HAFTA · 2026/27</span>
+    </div>
+  </header>
+
+  <!-- ANA İÇERİK -->
+  <main>
+
+    <!-- 1. ANASAYFA -->
+    <section id="home">
+      <div class="hero">
+        <div>
+          <div class="eyebrow mono" id="homeEyebrow">MATCHDAY CENTER · 13. HAFTA</div>
+          <h1 id="homeTitle">Haftanın maçları</h1>
+          <p id="homeMeta">Trendyol Süper Lig 2026/27 · Haftalık Fikstür, Tahmin ve Gerçek Skor Takibi</p>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+          <button class="action" id="predictWeekBtn" style="padding:9px 15px; font-size:11px;">BU HAFTAYI TAHMİN ET</button>
+          <div class="tag mono" id="weekSummaryTag">9 KARŞILAŞMA</div>
+        </div>
+      </div>
+
+      <div class="homegrid">
+        <div class="panel">
+          <div class="head">
+            <b id="fixturePanelTitle">13. HAFTA FİKSTÜRÜ</b>
+            <small>HAFTA SEÇ · TAHMİN &amp; GERÇEK SKORU KIYASLA</small>
+          </div>
+          <div class="week-bar mono" id="weekBar"></div>
+          <div class="fixtures" id="fixtures"></div>
+        </div>
+
+        <div class="panel">
+          <div class="head">
+            <b>LİGİN GENEL GÖRÜNÜMÜ</b>
+            <small class="mono" id="playedWeeksLabel">VERİ TABANI</small>
+          </div>
+          <div class="tiles">
+            <div class="tile"><strong class="mono" id="statPlayedCount">0</strong><small>OYNANAN MAÇ</small></div>
+            <div class="tile"><strong class="mono" id="statTotalGoals">0</strong><small>TOPLAM GOL</small></div>
+            <div class="tile"><strong class="mono" id="statAvgGoals">0.00</strong><small>GOL/MAÇ</small></div>
+          </div>
+
+          <div class="quick">
+            <div class="head">
+              <b>TAHMİN İSABET PERFORMANSI</b>
+              <small class="mono" id="accRateLabel">%0 İSABET</small>
+            </div>
+            <div id="accuracySummary"></div>
+          </div>
+
+          <div class="quick">
+            <div class="head">
+              <b>ZİRVE YARIŞI</b>
+              <small>CANLI PUAN</small>
+            </div>
+            <div id="top"></div>
+          </div>
+
+          <div style="display:flex; gap:8px; margin-top:16px; flex-wrap:wrap;">
+            <button class="week-btn mono" id="exportDbBtn" style="flex:1;">YEDEK İNDİR (JSON)</button>
+            <label class="week-btn mono" style="flex:1; text-align:center; cursor:pointer;">
+              YEDEK YÜKLE
+              <input type="file" id="importDbInput" accept=".json" class="hide" />
+            </label>
+          </div>
+
+          <div class="source" id="dbSourceText">
+            Manuel veri girişi ve tarayıcı hafızası aktif. Yedek indirip yükleyerek verilerini güvenle saklayabilirsin.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. VERİLER -->
+    <section id="data" class="hide">
+      <div class="hero">
+        <div>
+          <div class="eyebrow mono">TEAM PERFORMANCE DATABASE</div>
+          <h1>Takım verileri</h1>
+          <p>Genel, iç saha ve deplasman performansları (Gerçek maç sonuçlarıyla anlık güncellenir).</p>
+        </div>
+        <div class="tag mono">CANLI VERİ TABANI</div>
+      </div>
+
+      <div class="panel">
+        <div class="head">
+          <b>SÜPER LİG PUAN DURUMU</b>
+          <div class="toggle" id="toggle">
+            <button class="active" data-scope="all">GENEL</button>
+            <button data-scope="home">İÇ SAHA</button>
+            <button data-scope="away">DEPLASMAN</button>
+          </div>
+        </div>
+
+        <div class="tablewrap">
+          <table>
+            <thead id="thead"></thead>
+            <tbody id="tbody" class="mono"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. MAÇ KIYASLAMA & OLASILIK MOTORU -->
+    <section id="match" class="hide">
+      <button class="back" id="back">← HAFTANIN MAÇLARINA DÖN</button>
+
+      <div class="hero">
+        <div>
+          <div class="eyebrow mono">MATCH INTELLIGENCE · HEAD TO HEAD</div>
+          <h1 id="matchTitle"></h1>
+          <p id="matchMeta"></p>
+        </div>
+        <div class="tag mono">VENUE-FIRST + DIXON-COLES</div>
+      </div>
+
+      <div class="panel">
+        <div class="banner" id="banner"></div>
+
+        <div class="head" style="margin-top: 20px;">
+          <b>TAKIM PERFORMANSI KARŞILAŞTIRMASI</b>
+          <small>EV SAHİBİ İÇ SAHA · DEPLASMAN DIŞ SAHA ÖNCELİKLİ</small>
+        </div>
+
+        <div class="compare" id="compare"></div>
+
+        <div class="controls-grid">
+          <div class="control-box">
+            <h4>KADRO &amp; SAKATLIK ETKİ AYARI (OPSİYONEL)</h4>
+            <div class="slider-row">
+              <div class="slider-label">
+                <span id="lblHomeSquad">Ev Sahibi Kadro Etkisi</span>
+                <b class="mono" id="valHomeSquad" style="color: var(--gold);">%0</b>
+              </div>
+              <input type="range" id="inHomeSquad" min="-25" max="10" step="1" value="0" />
+            </div>
+            <div class="slider-row">
+              <div class="slider-label">
+                <span id="lblAwaySquad">Deplasman Kadro Etkisi</span>
+                <b class="mono" id="valAwaySquad" style="color: var(--gold);">%0</b>
+              </div>
+              <input type="range" id="inAwaySquad" min="-25" max="10" step="1" value="0" />
+            </div>
+          </div>
+
+          <div class="control-box">
+            <h4>PİYASA ORANLARI (VALUE / +EV KIYASLAMASI)</h4>
+            <div class="odds-inputs mono">
+              <div class="odd-field">
+                <label>MS 1 ORAN</label>
+                <input type="number" id="odd1" value="2.10" step="0.05" min="1.01" />
+              </div>
+              <div class="odd-field">
+                <label>MS X ORAN</label>
+                <input type="number" id="oddX" value="3.40" step="0.05" min="1.01" />
+              </div>
+              <div class="odd-field">
+                <label>MS 2 ORAN</label>
+                <input type="number" id="odd2" value="3.30" step="0.05" min="1.01" />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="hint">
+          Model önceliği: Ev sahibinin kendi sahasındaki gol/xG üretimi ve deplasman takımının dış sahadaki performansı baz alınır. Maç sonu gerçek verileri girdiğinde hafıza otomatik güncellenir.
+        </div>
+
+        <div class="right" style="gap: 10px; flex-wrap: wrap;">
+          <button class="action" id="scorePredict" style="background: #161e27; color: var(--gold-bright); border: 1px solid #6d5632; box-shadow: none;">SKOR TAHMİNİ →</button>
+          <button class="action" id="analyze">ANALİZ ET →</button>
+          <button class="action" id="openMatchResultBtn" style="background: #10241d; color: var(--green); border: 1px solid rgba(104, 201, 150, 0.45); box-shadow: none;">MAÇ SONUCU +</button>
+        </div>
+      </div>
+
+      <div class="panel hide" id="matchResultPanel" style="margin-top: 18px;"></div>
+      <div class="panel hide" id="result" style="margin-top: 18px;"></div>
+    </section>
+
+  </main>
+
+  <footer class="mono">
+    <span>LIONSWAY · PRIVATE FOOTBALL INTELLIGENCE LAB</span>
+    <span>STABLE MANUAL ENTRY BUILD</span>
+  </footer>
+
+  <script>
+    const STORAGE_KEY = 'lionsway_db_clean_v4';
+
+    const BASE_TEAMS = [
+      "Galatasaray", "Trabzonspor", "Beşiktaş", "Amed SK", "Kasımpaşa", "Fenerbahçe",
+      "Başakşehir", "Kocaelispor", "Göztepe", "Rizespor", "Çorum FK", "Gençlerbirliği",
+      "Erzurumspor", "Alanyaspor", "Konyaspor", "Gaziantep FK", "Samsunspor", "Eyüpspor"
+    ];
+
+    const SEEDED_MATCHES = [
+      {"id":"W1_M0","week":1,"h":0,"a":10,"date":"1. Hafta","time":"Tamamlandı","pred":null,"actual":{"hg":2,"ag":2,"stats":null}},
+      {"id":"W1_M1","week":1,"h":14,"a":9,"date":"1. Hafta","time":"Tamamlandı","pred":null,"actual":{"hg":0,"ag":1,"stats":null}},
+      {"id":"W1_M2","week":1,"h":15,"a":13,"date":"1. Hafta","time":"Tamamlandı","pred":null,"actual":{"hg":1,"ag":1,"stats":null}},
+      {"id":"W1_M3","week":1,"h":11,"a":5,"date":"1. Hafta","time":"Tamamlandı","pred":null,"actual":{"hg":2,"ag":1,"stats":null}},
+      {"id":"W1_M4","week":1,"h":4,"a":1,"date":"1. Hafta","time":"Tamamlandı","pred":null,"actual":{"hg":1,"ag":1,"stats":null}},
+      {"id":"W1_M5","week":1,"h":2,"a":17,"date":"1. Hafta","time":"Tamamlandı","pred":null,"actual":{"hg":1,"ag":0,"stats":null}},
+      {"id":"W1_M6","week":1,"h":3,"a":12,"date":"1. Hafta","time":"Tamamlandı","pred":null,"actual":{"hg":3,"ag":0,"stats":null}},
+      {"id":"W1_M7","week":1,"h":6,"a":7,"date":"1. Hafta","time":"Tamamlandı","pred":null,"actual":{"hg":2,"ag":0,"stats":null}},
+      {"id":"W1_M8","week":1,"h":16,"a":8,"date":"1. Hafta","time":"Tamamlandı","pred":null,"actual":{"hg":3,"ag":3,"stats":null}},
+      {"id":"W2_M0","week":2,"h":12,"a":0,"date":"2. Hafta","time":"Tamamlandı","pred":null,"actual":{"hg":0,"ag":4,"stats":null}},
+      {"id":"W2_M1","week":2,"h":9,"a":16,"date":"2. Hafta","time":"Tamamlandı","pred":null,"actual":{"hg":0,"ag":2,"stats":null}},
+      {"id":"W2_M2","week":2,"h":5,"a":14,"date":"2. Hafta","time":"Tamamlandı","pred":null,"actual":{"hg":4,"ag":2,"stats":null}},
+      {"id":"W2_M3","week":2,"h":10,"a":4,"date":"2. Hafta","time":"Tamamlandı","pred":null,"actual":{"hg":0,"ag":1,"stats":null}},
+      {"id":"W2_M4","week":2,"h":17,"a":15,"date":"2. Hafta","time":"Tamamlandı","pred":null,"actual":{"hg":0,"ag":1,"stats":null}},
+      {"id":"W2_M5","week":2,"h":1,"a":6,"date":"2. Hafta","time":"Tamamlandı","pred":null,"actual":{"hg":2,"ag":1,"stats":null}},
+      {"id":"W2_M6","week":2,"h":13,"a":2,"date":"2. Hafta","time":"Tamamlandı","pred":null,"actual":{"hg":1,"ag":0,"stats":null}},
+      {"id":"W2_M7","week":2,"h":8,"a":11,"date":"2. Hafta","time":"Tamamlandı","pred":null,"actual":{"hg":0,"ag":1,"stats":null}},
+      {"id":"W2_M8","week":2,"h":7,"a":3,"date":"2. Hafta","time":"Tamamlandı","pred":null,"actual":{"hg":2,"ag":0,"stats":null}},
+      {"id":"W3_M0","week":3,"h":11,"a":12,"date":"3. Hafta","time":"Tamamlandı","pred":null,"actual":{"hg":1,"ag":1,"stats":null}},
+      {"id":"W3_M1","week":3,"h":15,"a":9,"date":"3. Hafta","time":"Tamamlandı","pred":null,"actual":{"hg":1,"ag":2,"stats":null}},
+      {"id":"W3_M2","week":3,"h":0,"a":8,"date":"3. Hafta","time":"Tamamlandı","pred":null,"actual":{"hg":3,"ag":2,"stats":null}},
+      {"id":"W3_M3","week":3,"h":14,"a":7,"date":"3. Hafta","time":"Tamamlandı","pred":null,"actual":{"hg":1,"ag":2,"stats":null}},
+      {"id":"W3_M4","week":3,"h":17,"a":13,"date":"3. Hafta","time":"Tamamlandı","pred":null,"actual":{"hg":2,"ag":1,"stats":null}},
+      {"id":"W3_M5","week":3,"h":6,"a":4,"date":"3. Hafta","time":"Tamamlandı","pred":null,"actual":{"hg":1,"ag":1,"stats":null}},
+      {"id":"W3_M6","week":3,"h":16,"a":5,"date":"3. Hafta","time":"Tamamlandı","pred":null,"actual":{"hg":0,"ag":2,"stats":null}},
+      {"id":"W3_M7","week":3,"h":3,"a":1,"date":"3. Hafta","time":"Tamamlandı","pred":null,"actual":{"hg":2,"ag":1,"stats":null}},
+      {"id":"W3_M8","week":3,"h":2,"a":10,"date":"3. Hafta","time":"Tamamlandı","pred":null,"actual":{"hg":6,"ag":2,"stats":null}},
+      {"id":"W4_M0","week":4,"h":6,"a":0,"date":"4. Hafta","time":"Tamamlandı","pred":null,"actual":{"hg":2,"ag":3,"stats":null}},
+      {"id":"W4_M1","week":4,"h":12,"a":14,"date":"4. Hafta","time":"Tamamlandı","pred":null,"actual":{"hg":1,"ag":0,"stats":null}},
+      {"id":"W4_M2","week":4,"h":5,"a":2,"date":"4. Hafta","time":"Tamamlandı","pred":null,"actual":{"hg":1,"ag":2,"stats":null}},
+      {"id":"W4_M3","week":4,"h":7,"a":16,"date":"4. Hafta","time":"Tamamlandı","pred":null,"actual":{"hg":1,"ag":0,"stats":null}},
+      {"id":"W4_M4","week":4,"h":10,"a":17,"date":"4. Hafta","time":"Tamamlandı","pred":null,"actual":{"hg":3,"ag":0,"stats":null}},
+      {"id":"W4_M5","week":4,"h":1,"a":11,"date":"4. Hafta","time":"Tamamlandı","pred":null,"actual":{"hg":5,"ag":0,"stats":null}},
+      {"id":"W4_M6","week":4,"h":4,"a":3,"date":"4. Hafta","time":"Tamamlandı","pred":null,"actual":{"hg":2,"ag":2,"stats":null}},
+      {"id":"W4_M7","week":4,"h":8,"a":15,"date":"4. Hafta","time":"Tamamlandı","pred":null,"actual":{"hg":2,"ag":4,"stats":null}},
+      {"id":"W4_M8","week":4,"h":9,"a":13,"date":"4. Hafta","time":"Tamamlandı","pred":null,"actual":{"hg":0,"ag":1,"stats":null}},
+      {"id":"W5_M0","week":5,"h":2,"a":12,"date":"5. Hafta","time":"Tamamlandı","pred":null,"actual":{"hg":3,"ag":0,"stats":null}},
+      {"id":"W5_M1","week":5,"h":16,"a":10,"date":"5. Hafta","time":"Tamamlandı","pred":null,"actual":{"hg":1,"ag":5,"stats":null}},
+      {"id":"W5_M2","week":5,"h":17,"a":9,"date":"5. Hafta","time":"Tamamlandı","pred":null,"actual":{"hg":0,"ag":2,"stats":null}},
+      {"id":"W5_M3","week":5,"h":13,"a":8,"date":"5. Hafta","time":"Tamamlandı","pred":null,"actual":{"hg":2,"ag":2,"stats":null}},
+      {"id":"W5_M4","week":5,"h":14,"a":1,"date":"5. Hafta","time":"Tamamlandı","pred":null,"actual":{"hg":1,"ag":0,"stats":null}},
+      {"id":"W5_M5","week":5,"h":11,"a":4,"date":"5. Hafta","time":"Tamamlandı","pred":null,"actual":{"hg":1,"ag":2,"stats":null}},
+      {"id":"W5_M6","week":5,"h":3,"a":6,"date":"5. Hafta","time":"Tamamlandı","pred":null,"actual":{"hg":5,"ag":0,"stats":null}},
+      {"id":"W5_M7","week":5,"h":0,"a":7,"date":"5. Hafta","time":"Tamamlandı","pred":null,"actual":{"hg":1,"ag":0,"stats":null}},
+      {"id":"W5_M8","week":5,"h":15,"a":5,"date":"5. Hafta","time":"Tamamlandı","pred":null,"actual":{"hg":0,"ag":0,"stats":null}},
+      {"id":"W6_M0","week":6,"h":4,"a":14,"date":"6. Hafta","time":"Tamamlandı","pred":null,"actual":{"hg":0,"ag":0,"stats":null}},
+      {"id":"W6_M1","week":6,"h":1,"a":0,"date":"6. Hafta","time":"Tamamlandı","pred":null,"actual":{"hg":4,"ag":0,"stats":null}},
+      {"id":"W6_M2","week":6,"h":6,"a":11,"date":"6. Hafta","time":"Tamamlandı","pred":null,"actual":{"hg":4,"ag":0,"stats":null}},
+      {"id":"W6_M3","week":6,"h":7,"a":15,"date":"6. Hafta","time":"Tamamlandı","pred":null,"actual":{"hg":2,"ag":0,"stats":null}},
+      {"id":"W6_M4","week":6,"h":10,"a":13,"date":"6. Hafta","time":"Tamamlandı","pred":null,"actual":{"hg":1,"ag":2,"stats":null}},
+      {"id":"W6_M5","week":6,"h":8,"a":9,"date":"6. Hafta","time":"Tamamlandı","pred":null,"actual":{"hg":2,"ag":2,"stats":null}},
+      {"id":"W6_M6","week":6,"h":5,"a":17,"date":"6. Hafta","time":"Tamamlandı","pred":null,"actual":{"hg":8,"ag":0,"stats":null}},
+      {"id":"W6_M7","week":6,"h":3,"a":2,"date":"6. Hafta","time":"Tamamlandı","pred":null,"actual":{"hg":3,"ag":2,"stats":null}},
+      {"id":"W6_M8","week":6,"h":12,"a":16,"date":"6. Hafta","time":"Tamamlandı","pred":null,"actual":{"hg":1,"ag":0,"stats":null}},
+      {"id":"W7_M0","week":7,"h":0,"a":4,"date":"7. Hafta","time":"Tamamlandı","pred":null,"actual":{"hg":3,"ag":1,"htHg":1,"htAg":0,"stats":{"hPoss":63,"aPoss":37,"hXg":2.52,"aXg":0.49,"hXgot":2.23,"aXgot":0.84,"hBigChances":5,"aBigChances":2,"hShots":25,"aShots":9,"hSot":11,"aSot":3,"hBoxShots":19,"aBoxShots":3,"hBoxEntries":52,"aBoxEntries":6,"hCorners":8,"aCorners":1,"hYellow":2,"aYellow":4,"hRed":1,"aRed":0,"hCards":3,"aCards":4}}},
+      {"id":"W7_M1","week":7,"h":11,"a":3,"date":"7. Hafta","time":"Tamamlandı","pred":null,"actual":{"hg":2,"ag":2,"htHg":0,"htAg":1,"stats":{"hPoss":48,"aPoss":52,"hXg":0.5,"aXg":2.16,"hXgot":0.87,"aXgot":2.13,"hBigChances":1,"aBigChances":3,"hShots":11,"aShots":19,"hSot":4,"aSot":5,"hBoxShots":5,"aBoxShots":9,"hBoxEntries":16,"aBoxEntries":24,"hCorners":6,"aCorners":3,"hYellow":4,"aYellow":4,"hRed":0,"aRed":0,"hCards":4,"aCards":4}}},
+      {"id":"W7_M2","week":7,"h":13,"a":12,"date":"7. Hafta","time":"Tamamlandı","pred":null,"actual":{"hg":0,"ag":0,"htHg":null,"htAg":null,"stats":{"hPoss":57,"aPoss":43,"hXg":0.98,"aXg":1.69,"hXgot":0.58,"aXgot":0.81,"hBigChances":1,"aBigChances":1,"hShots":15,"aShots":15,"hSot":5,"aSot":5,"hBoxShots":11,"aBoxShots":13,"hBoxEntries":25,"aBoxEntries":25,"hCorners":5,"aCorners":3,"hYellow":3,"aYellow":3,"hRed":0,"aRed":0,"hCards":3,"aCards":3}}},
+      {"id":"W7_M3","week":7,"h":16,"a":1,"date":"7. Hafta","time":"Tamamlandı","pred":null,"actual":{"hg":0,"ag":3,"htHg":0,"htAg":3,"stats":{"hPoss":56,"aPoss":44,"hXg":1.66,"aXg":2.02,"hXgot":0.56,"aXgot":2.48,"hBigChances":1,"aBigChances":6,"hShots":23,"aShots":13,"hSot":6,"aSot":8,"hBoxShots":11,"aBoxShots":10,"hBoxEntries":34,"aBoxEntries":18,"hCorners":9,"aCorners":5,"hYellow":2,"aYellow":0,"hRed":0,"aRed":1,"hCards":2,"aCards":1}}},
+      {"id":"W7_M4","week":7,"h":9,"a":5,"date":"7. Hafta","time":"Tamamlandı","pred":null,"actual":{"hg":0,"ag":3,"htHg":0,"htAg":1,"stats":{"hPoss":50,"aPoss":50,"hXg":1.52,"aXg":0.96,"hXgot":0.61,"aXgot":1.45,"hBigChances":3,"aBigChances":1,"hShots":19,"aShots":13,"hSot":5,"aSot":5,"hBoxShots":11,"aBoxShots":10,"hBoxEntries":57,"aBoxEntries":43,"hCorners":2,"aCorners":5,"hYellow":0,"aYellow":0,"hRed":0,"aRed":0,"hCards":0,"aCards":0}}},
+      {"id":"W7_M5","week":7,"h":15,"a":10,"date":"7. Hafta","time":"Tamamlandı","pred":null,"actual":{"hg":0,"ag":3,"htHg":0,"htAg":1,"stats":{"hPoss":55,"aPoss":45,"hXg":0.99,"aXg":2.67,"hXgot":0.35,"aXgot":2.72,"hBigChances":2,"aBigChances":3,"hShots":12,"aShots":13,"hSot":2,"aSot":7,"hBoxShots":7,"aBoxShots":11,"hBoxEntries":73,"aBoxEntries":51,"hCorners":9,"aCorners":5,"hYellow":2,"aYellow":3,"hRed":0,"aRed":0,"hCards":2,"aCards":3}}},
+      {"id":"W7_M6","week":7,"h":14,"a":6,"date":"7. Hafta","time":"Tamamlandı","pred":null,"actual":{"hg":0,"ag":0,"htHg":0,"htAg":0,"stats":{"hPoss":55,"aPoss":45,"hXg":0.41,"aXg":0.97,"hXgot":0.32,"aXgot":0,"hBigChances":0,"aBigChances":2,"hShots":9,"aShots":7,"hSot":3,"aSot":0,"hBoxShots":4,"aBoxShots":3,"hBoxEntries":51,"aBoxEntries":47,"hCorners":3,"aCorners":5,"hYellow":0,"aYellow":0,"hRed":0,"aRed":0,"hCards":0,"aCards":0}}},
+      {"id":"W7_M7","week":7,"h":2,"a":7,"date":"7. Hafta","time":"Tamamlandı","pred":null,"actual":{"hg":2,"ag":1,"htHg":2,"htAg":1,"stats":{"hPoss":57,"aPoss":43,"hXg":2.21,"aXg":1.65,"hXgot":1.96,"aXgot":1.89,"hBigChances":3,"aBigChances":4,"hShots":16,"aShots":11,"hSot":6,"aSot":6,"hBoxShots":9,"aBoxShots":7,"hBoxEntries":27,"aBoxEntries":35,"hCorners":4,"aCorners":7,"hYellow":1,"aYellow":2,"hRed":0,"aRed":0,"hCards":1,"aCards":2}}},
+      {"id":"W7_M8","week":7,"h":17,"a":8,"date":"7. Hafta","time":"Tamamlandı","pred":null,"actual":{"hg":0,"ag":4,"htHg":0,"htAg":1,"stats":{"hPoss":53,"aPoss":47,"hXg":1.33,"aXg":3.15,"hXgot":1.51,"aXgot":3.11,"hBigChances":2,"aBigChances":4,"hShots":7,"aShots":19,"hSot":4,"aSot":7,"hBoxShots":4,"aBoxShots":14,"hBoxEntries":15,"aBoxEntries":24,"hCorners":3,"aCorners":7,"hYellow":2,"aYellow":2,"hRed":1,"aRed":0,"hCards":3,"aCards":2}}},
+      {"id":"W8_M0","week":8,"h":10,"a":9,"date":"8. Hafta","time":"Tamamlandı","pred":null,"actual":{"hg":2,"ag":1,"htHg":1,"htAg":1,"stats":{"hPoss":51,"aPoss":49,"hXg":0.71,"aXg":0.84,"hXgot":1.35,"aXgot":1.54,"hBigChances":0,"aBigChances":1,"hShots":10,"aShots":16,"hSot":4,"aSot":4,"hBoxShots":6,"aBoxShots":9,"hBoxEntries":51,"aBoxEntries":51,"hCorners":2,"aCorners":8,"hYellow":3,"aYellow":3,"hRed":0,"aRed":0,"hCards":3,"aCards":3}}},
+      {"id":"W8_M1","week":8,"h":5,"a":13,"date":"8. Hafta","time":"Tamamlandı","pred":null,"actual":{"hg":3,"ag":0,"htHg":1,"htAg":0,"stats":{"hPoss":59,"aPoss":41,"hXg":3.84,"aXg":0.96,"hXgot":2.94,"aXgot":0.68,"hBigChances":8,"aBigChances":2,"hShots":24,"aShots":13,"hSot":7,"aSot":5,"hBoxShots":15,"aBoxShots":4,"hBoxEntries":58,"aBoxEntries":30,"hCorners":4,"aCorners":3,"hYellow":1,"aYellow":0,"hRed":0,"aRed":0,"hCards":1,"aCards":0}}},
+      {"id":"W8_M2","week":8,"h":12,"a":17,"date":"8. Hafta","time":"Tamamlandı","pred":null,"actual":{"hg":2,"ag":0,"htHg":1,"htAg":0,"stats":{"hPoss":42,"aPoss":58,"hXg":1.29,"aXg":0.43,"hXgot":1.95,"aXgot":0.24,"hBigChances":3,"aBigChances":0,"hShots":7,"aShots":10,"hSot":3,"aSot":4,"hBoxShots":3,"aBoxShots":4,"hBoxEntries":45,"aBoxEntries":59,"hCorners":3,"aCorners":2,"hYellow":0,"aYellow":1,"hRed":0,"aRed":0,"hCards":0,"aCards":1}}},
+      {"id":"W8_M3","week":8,"h":11,"a":0,"date":"8. Hafta","time":"Tamamlandı","pred":null,"actual":{"hg":0,"ag":1,"htHg":0,"htAg":0,"stats":{"hPoss":31,"aPoss":69,"hXg":1.74,"aXg":1.92,"hXgot":0.83,"aXgot":0.39,"hBigChances":3,"aBigChances":1,"hShots":19,"aShots":18,"hSot":6,"aSot":4,"hBoxShots":15,"aBoxShots":12,"hBoxEntries":50,"aBoxEntries":59,"hCorners":9,"aCorners":10,"hYellow":0,"aYellow":1,"hRed":0,"aRed":0,"hCards":0,"aCards":1}}},
+      {"id":"W8_M4","week":8,"h":3,"a":14,"date":"8. Hafta","time":"Tamamlandı","pred":null,"actual":{"hg":1,"ag":0,"htHg":0,"htAg":0,"stats":{"hPoss":52,"aPoss":48,"hXg":1.65,"aXg":0.25,"hXgot":1.14,"aXgot":0.06,"hBigChances":3,"aBigChances":0,"hShots":13,"aShots":4,"hSot":4,"aSot":1,"hBoxShots":8,"aBoxShots":2,"hBoxEntries":66,"aBoxEntries":44,"hCorners":7,"aCorners":2,"hYellow":1,"aYellow":3,"hRed":0,"aRed":0,"hCards":1,"aCards":3}}},
+      {"id":"W8_M5","week":8,"h":4,"a":16,"date":"8. Hafta","time":"Tamamlandı","pred":null,"actual":{"hg":4,"ag":1,"htHg":2,"htAg":1,"stats":{"hPoss":50,"aPoss":50,"hXg":2.41,"aXg":1.07,"hXgot":3.07,"aXgot":0.97,"hBigChances":4,"aBigChances":3,"hShots":23,"aShots":12,"hSot":9,"aSot":4,"hBoxShots":15,"aBoxShots":7,"hBoxEntries":34,"aBoxEntries":39,"hCorners":9,"aCorners":6,"hYellow":1,"aYellow":2,"hRed":0,"aRed":0,"hCards":1,"aCards":2}}},
+      {"id":"W8_M6","week":8,"h":7,"a":8,"date":"8. Hafta","time":"Tamamlandı","pred":null,"actual":{"hg":1,"ag":2,"htHg":0,"htAg":1,"stats":{"hPoss":63,"aPoss":37,"hXg":1.61,"aXg":0.83,"hXgot":1.65,"aXgot":0.54,"hBigChances":2,"aBigChances":1,"hShots":13,"aShots":8,"hSot":4,"aSot":3,"hBoxShots":7,"aBoxShots":4,"hBoxEntries":65,"aBoxEntries":64,"hCorners":5,"aCorners":1,"hYellow":2,"aYellow":2,"hRed":0,"aRed":0,"hCards":2,"aCards":2}}},
+      {"id":"W8_M7","week":8,"h":6,"a":15,"date":"8. Hafta","time":"Tamamlandı","pred":null,"actual":{"hg":2,"ag":1,"htHg":1,"htAg":0,"stats":{"hPoss":50,"aPoss":50,"hXg":2.13,"aXg":1.42,"hXgot":1.58,"aXgot":1.36,"hBigChances":3,"aBigChances":2,"hShots":15,"aShots":12,"hSot":6,"aSot":4,"hBoxShots":11,"aBoxShots":8,"hBoxEntries":51,"aBoxEntries":34,"hCorners":4,"aCorners":5,"hYellow":4,"aYellow":4,"hRed":0,"aRed":0,"hCards":4,"aCards":4}}},
+      {"id":"W8_M8","week":8,"h":1,"a":2,"date":"8. Hafta","time":"Tamamlandı","pred":null,"actual":{"hg":2,"ag":0,"htHg":1,"htAg":0,"stats":{"hPoss":38,"aPoss":62,"hXg":2.41,"aXg":1.32,"hXgot":1.55,"aXgot":1.35,"hBigChances":6,"aBigChances":1,"hShots":13,"aShots":19,"hSot":8,"aSot":7,"hBoxShots":11,"aBoxShots":10,"hBoxEntries":41,"aBoxEntries":78,"hCorners":4,"aCorners":6,"hYellow":1,"aYellow":4,"hRed":0,"aRed":0,"hCards":1,"aCards":4}}},
+      {"id":"W9_M0","week":9,"h":13,"a":7,"date":"9. Hafta","time":"Tamamlandı","pred":null,"actual":{"hg":1,"ag":2,"htHg":0,"htAg":1,"stats":{"hPoss":51,"aPoss":49,"hXg":0.79,"aXg":1.69,"hXgot":0.79,"aXgot":2.23,"hBigChances":1,"aBigChances":3,"hShots":11,"aShots":17,"hSot":4,"aSot":5,"hBoxShots":6,"aBoxShots":11,"hBoxEntries":69,"aBoxEntries":46,"hCorners":7,"aCorners":7,"hYellow":3,"aYellow":4,"hRed":0,"aRed":0,"hCards":3,"aCards":4}}},
+      {"id":"W9_M1","week":9,"h":16,"a":3,"date":"9. Hafta","time":"Tamamlandı","pred":null,"actual":{"hg":1,"ag":2,"htHg":1,"htAg":0,"stats":{"hPoss":48,"aPoss":52,"hXg":1.08,"aXg":1.63,"hXgot":0.65,"aXgot":1.96,"hBigChances":2,"aBigChances":2,"hShots":10,"aShots":22,"hSot":3,"aSot":6,"hBoxShots":6,"aBoxShots":10,"hBoxEntries":61,"aBoxEntries":61,"hCorners":2,"aCorners":8,"hYellow":5,"aYellow":5,"hRed":1,"aRed":1,"hCards":6,"aCards":6}}},
+      {"id":"W9_M2","week":9,"h":17,"a":4,"date":"9. Hafta","time":"Tamamlandı","pred":null,"actual":{"hg":0,"ag":1,"htHg":0,"htAg":1,"stats":{"hPoss":52,"aPoss":48,"hXg":0.43,"aXg":0.59,"hXgot":1.13,"aXgot":0.86,"hBigChances":0,"aBigChances":1,"hShots":12,"aShots":10,"hSot":4,"aSot":4,"hBoxShots":7,"aBoxShots":4,"hBoxEntries":70,"aBoxEntries":52,"hCorners":6,"aCorners":5,"hYellow":0,"aYellow":2,"hRed":0,"aRed":0,"hCards":0,"aCards":2}}},
+      {"id":"W9_M3","week":9,"h":15,"a":12,"date":"9. Hafta","time":"Tamamlandı","pred":null,"actual":{"hg":1,"ag":3,"htHg":0,"htAg":0,"stats":{"hPoss":62,"aPoss":38,"hXg":1.6,"aXg":1.2,"hXgot":1.51,"aXgot":2.37,"hBigChances":0,"aBigChances":4,"hShots":21,"aShots":10,"hSot":7,"aSot":3,"hBoxShots":14,"aBoxShots":6,"hBoxEntries":84,"aBoxEntries":38,"hCorners":5,"aCorners":2,"hYellow":2,"aYellow":0,"hRed":0,"aRed":0,"hCards":2,"aCards":0}}},
+      {"id":"W9_M4","week":9,"h":8,"a":10,"date":"9. Hafta","time":"Tamamlandı","pred":null,"actual":{"hg":2,"ag":0,"htHg":2,"htAg":0,"stats":{"hPoss":36,"aPoss":64,"hXg":2,"aXg":0.56,"hXgot":2.55,"aXgot":0.35,"hBigChances":6,"aBigChances":1,"hShots":15,"aShots":13,"hSot":7,"aSot":5,"hBoxShots":10,"aBoxShots":4,"hBoxEntries":60,"aBoxEntries":71,"hCorners":2,"aCorners":3,"hYellow":1,"aYellow":1,"hRed":0,"aRed":0,"hCards":1,"aCards":1}}},
+      {"id":"W9_M5","week":9,"h":14,"a":11,"date":"9. Hafta","time":"Tamamlandı","pred":null,"actual":{"hg":2,"ag":0,"htHg":1,"htAg":0,"stats":{"hPoss":52,"aPoss":48,"hXg":2.27,"aXg":1.16,"hXgot":2.11,"aXgot":0.81,"hBigChances":6,"aBigChances":2,"hShots":16,"aShots":7,"hSot":7,"aSot":2,"hBoxShots":15,"aBoxShots":4,"hBoxEntries":65,"aBoxEntries":47,"hCorners":9,"aCorners":3,"hYellow":1,"aYellow":3,"hRed":0,"aRed":0,"hCards":1,"aCards":3}}},
+      {"id":"W9_M6","week":9,"h":0,"a":5,"date":"9. Hafta","time":"Tamamlandı","pred":null,"actual":{"hg":2,"ag":1,"htHg":2,"htAg":0,"stats":{"hPoss":62,"aPoss":38,"hXg":2.15,"aXg":0.28,"hXgot":2.07,"aXgot":0.82,"hBigChances":2,"aBigChances":2,"hShots":23,"aShots":4,"hSot":8,"aSot":3,"hBoxShots":15,"aBoxShots":3,"hBoxEntries":66,"aBoxEntries":41,"hCorners":10,"aCorners":4,"hYellow":3,"aYellow":6,"hRed":1,"aRed":1,"hCards":4,"aCards":7}}},
+      {"id":"W9_M7","week":9,"h":9,"a":1,"date":"9. Hafta","time":"Tamamlandı","pred":null,"actual":{"hg":3,"ag":4,"htHg":2,"htAg":0,"stats":{"hPoss":47,"aPoss":53,"hXg":1.9,"aXg":2.69,"hXgot":2.24,"aXgot":3.1,"hBigChances":3,"aBigChances":4,"hShots":9,"aShots":14,"hSot":6,"aSot":7,"hBoxShots":6,"aBoxShots":13,"hBoxEntries":54,"aBoxEntries":62,"hCorners":4,"aCorners":4,"hYellow":2,"aYellow":2,"hRed":0,"aRed":0,"hCards":2,"aCards":2}}},
+      {"id":"W9_M8","week":9,"h":2,"a":6,"date":"9. Hafta","time":"Tamamlandı","pred":null,"actual":{"hg":2,"ag":0,"htHg":0,"htAg":0,"stats":{"hPoss":65,"aPoss":35,"hXg":1.94,"aXg":0.43,"hXgot":2.79,"aXgot":0.72,"hBigChances":3,"aBigChances":0,"hShots":17,"aShots":9,"hSot":6,"aSot":4,"hBoxShots":13,"aBoxShots":5,"hBoxEntries":74,"aBoxEntries":49,"hCorners":5,"aCorners":2,"hYellow":1,"aYellow":2,"hRed":0,"aRed":0,"hCards":1,"aCards":2}}},
+      {"id":"W10_M0","week":10,"h":14,"a":0,"date":"10. Hafta","time":"Tamamlandı","pred":null,"actual":{"hg":0,"ag":4,"htHg":0,"htAg":2,"stats":{"hPoss":46,"aPoss":54,"hXg":1.38,"aXg":2.8,"hXgot":0.51,"aXgot":3.52,"hBigChances":3,"aBigChances":6,"hShots":9,"aShots":16,"hSot":1,"aSot":8,"hBoxShots":4,"aBoxShots":12,"hBoxEntries":34,"aBoxEntries":35,"hCorners":3,"aCorners":9,"hYellow":2,"aYellow":1,"hRed":0,"aRed":0,"hCards":2,"aCards":1}}},
+      {"id":"W10_M1","week":10,"h":7,"a":9,"date":"10. Hafta","time":"Tamamlandı","pred":null,"actual":{"hg":0,"ag":0,"htHg":0,"htAg":0,"stats":{"hPoss":49,"aPoss":51,"hXg":0.62,"aXg":1.17,"hXgot":0.69,"aXgot":0.64,"hBigChances":0,"aBigChances":3,"hShots":14,"aShots":17,"hSot":4,"aSot":4,"hBoxShots":4,"aBoxShots":11,"hBoxEntries":53,"aBoxEntries":37,"hCorners":7,"aCorners":4,"hYellow":4,"aYellow":3,"hRed":0,"aRed":0,"hCards":4,"aCards":3}}},
+      {"id":"W10_M2","week":10,"h":12,"a":10,"date":"10. Hafta","time":"Tamamlandı","pred":null,"actual":{"hg":1,"ag":3,"htHg":0,"htAg":1,"stats":{"hPoss":53,"aPoss":47,"hXg":0.59,"aXg":1.22,"hXgot":0.57,"aXgot":1.98,"hBigChances":1,"aBigChances":3,"hShots":13,"aShots":7,"hSot":3,"aSot":3,"hBoxShots":9,"aBoxShots":5,"hBoxEntries":63,"aBoxEntries":50,"hCorners":8,"aCorners":0,"hYellow":2,"aYellow":1,"hRed":0,"aRed":0,"hCards":2,"aCards":1}}},
+      {"id":"W10_M3","week":10,"h":5,"a":8,"date":"10. Hafta","time":"Tamamlandı","pred":null,"actual":{"hg":1,"ag":2,"htHg":1,"htAg":0,"stats":{"hPoss":66,"aPoss":34,"hXg":1.51,"aXg":1.4,"hXgot":1.34,"aXgot":2.37,"hBigChances":3,"aBigChances":3,"hShots":18,"aShots":12,"hSot":6,"aSot":6,"hBoxShots":12,"aBoxShots":9,"hBoxEntries":56,"aBoxEntries":53,"hCorners":5,"aCorners":8,"hYellow":2,"aYellow":4,"hRed":0,"aRed":0,"hCards":2,"aCards":4}}},
+      {"id":"W10_M4","week":10,"h":1,"a":15,"date":"10. Hafta","time":"Tamamlandı","pred":null,"actual":{"hg":2,"ag":0,"htHg":1,"htAg":0,"stats":{"hPoss":57,"aPoss":43,"hXg":1.37,"aXg":0.51,"hXgot":1.25,"aXgot":1.02,"hBigChances":3,"aBigChances":0,"hShots":18,"aShots":13,"hSot":6,"aSot":6,"hBoxShots":10,"aBoxShots":7,"hBoxEntries":57,"aBoxEntries":45,"hCorners":4,"aCorners":2,"hYellow":0,"aYellow":1,"hRed":0,"aRed":0,"hCards":0,"aCards":1}}},
+      {"id":"W10_M5","week":10,"h":3,"a":17,"date":"10. Hafta","time":"Tamamlandı","pred":null,"actual":{"hg":5,"ag":1,"htHg":3,"htAg":0,"stats":{"hPoss":55,"aPoss":45,"hXg":5.19,"aXg":0.92,"hXgot":4.6,"aXgot":0.53,"hBigChances":6,"aBigChances":1,"hShots":20,"aShots":8,"hSot":7,"aSot":2,"hBoxShots":15,"aBoxShots":4,"hBoxEntries":51,"aBoxEntries":40,"hCorners":7,"aCorners":2,"hYellow":0,"aYellow":1,"hRed":1,"aRed":0,"hCards":1,"aCards":1}}},
+      {"id":"W10_M6","week":10,"h":6,"a":16,"date":"10. Hafta","time":"Tamamlandı","pred":null,"actual":{"hg":5,"ag":2,"htHg":3,"htAg":1,"stats":{"hPoss":60,"aPoss":40,"hXg":3.89,"aXg":0.99,"hXgot":4.05,"aXgot":1.44,"hBigChances":9,"aBigChances":1,"hShots":24,"aShots":9,"hSot":10,"aSot":4,"hBoxShots":15,"aBoxShots":5,"hBoxEntries":48,"aBoxEntries":55,"hCorners":8,"aCorners":2,"hYellow":0,"aYellow":2,"hRed":0,"aRed":0,"hCards":0,"aCards":2}}},
+      {"id":"W10_M7","week":10,"h":4,"a":2,"date":"10. Hafta","time":"Tamamlandı","pred":null,"actual":{"hg":2,"ag":2,"htHg":0,"htAg":1,"stats":{"hPoss":42,"aPoss":58,"hXg":1.33,"aXg":1.26,"hXgot":1.35,"aXgot":1.86,"hBigChances":4,"aBigChances":4,"hShots":16,"aShots":8,"hSot":6,"aSot":4,"hBoxShots":10,"aBoxShots":7,"hBoxEntries":48,"aBoxEntries":83,"hCorners":5,"aCorners":2,"hYellow":1,"aYellow":2,"hRed":0,"aRed":0,"hCards":1,"aCards":2}}},
+      {"id":"W10_M8","week":10,"h":11,"a":13,"date":"10. Hafta","time":"Tamamlandı","pred":null,"actual":{"hg":5,"ag":0,"htHg":1,"htAg":0,"stats":{"hPoss":41,"aPoss":59,"hXg":1.96,"aXg":0.51,"hXgot":3.35,"aXgot":1.37,"hBigChances":5,"aBigChances":1,"hShots":12,"aShots":9,"hSot":7,"aSot":3,"hBoxShots":9,"aBoxShots":5,"hBoxEntries":58,"aBoxEntries":45,"hCorners":3,"aCorners":1,"hYellow":1,"aYellow":3,"hRed":0,"aRed":0,"hCards":1,"aCards":3}}},
+      {"id":"W11_M0","week":11,"h":15,"a":4,"date":"11. Hafta","time":"Tamamlandı","pred":null,"actual":{"hg":0,"ag":2,"htHg":0,"htAg":2,"stats":{"hPoss":62,"aPoss":38,"hXg":1.15,"aXg":2.46,"hXgot":0.17,"aXgot":2.42,"hBigChances":2,"aBigChances":3,"hShots":16,"aShots":11,"hSot":4,"aSot":5,"hBoxShots":11,"aBoxShots":8,"hBoxEntries":67,"aBoxEntries":39,"hCorners":7,"aCorners":2,"hYellow":1,"aYellow":2,"hRed":0,"aRed":0,"hCards":1,"aCards":2}}},
+      {"id":"W11_M1","week":11,"h":0,"a":3,"date":"11. Hafta","time":"Tamamlandı","pred":null,"actual":{"hg":4,"ag":3,"htHg":2,"htAg":0,"stats":{"hPoss":57,"aPoss":43,"hXg":1.73,"aXg":1.39,"hXgot":1.96,"aXgot":2.04,"hBigChances":4,"aBigChances":2,"hShots":17,"aShots":14,"hSot":6,"aSot":5,"hBoxShots":9,"aBoxShots":10,"hBoxEntries":53,"aBoxEntries":44,"hCorners":3,"aCorners":6,"hYellow":0,"aYellow":3,"hRed":0,"aRed":0,"hCards":0,"aCards":3}}},
+      {"id":"W11_M2","week":11,"h":8,"a":6,"date":"11. Hafta","time":"Tamamlandı","pred":null,"actual":{"hg":1,"ag":2,"htHg":1,"htAg":1,"stats":{"hPoss":51,"aPoss":49,"hXg":1.54,"aXg":1.4,"hXgot":1.71,"aXgot":2.12,"hBigChances":0,"aBigChances":2,"hShots":19,"aShots":15,"hSot":4,"aSot":5,"hBoxShots":12,"aBoxShots":24,"hBoxEntries":95,"aBoxEntries":59,"hCorners":7,"aCorners":7,"hYellow":2,"aYellow":2,"hRed":0,"aRed":0,"hCards":2,"aCards":2}}},
+      {"id":"W11_M3","week":11,"h":16,"a":14,"date":"11. Hafta","time":"Tamamlandı","pred":null,"actual":{"hg":1,"ag":0,"htHg":1,"htAg":0,"stats":{"hPoss":47,"aPoss":53,"hXg":0.66,"aXg":0.96,"hXgot":1.2,"aXgot":0.04,"hBigChances":2,"aBigChances":2,"hShots":6,"aShots":7,"hSot":3,"aSot":1,"hBoxShots":3,"aBoxShots":6,"hBoxEntries":45,"aBoxEntries":37,"hCorners":2,"aCorners":3,"hYellow":3,"aYellow":2,"hRed":0,"aRed":0,"hCards":3,"aCards":2}}},
+      {"id":"W11_M4","week":11,"h":17,"a":7,"date":"11. Hafta","time":"Tamamlandı","pred":null,"actual":{"hg":0,"ag":2,"htHg":0,"htAg":2,"stats":{"hPoss":50,"aPoss":50,"hXg":0.58,"aXg":1.14,"hXgot":0.09,"aXgot":2.63,"hBigChances":1,"aBigChances":1,"hShots":6,"aShots":12,"hSot":3,"aSot":7,"hBoxShots":6,"aBoxShots":3,"hBoxEntries":41,"aBoxEntries":58,"hCorners":4,"aCorners":1,"hYellow":1,"aYellow":3,"hRed":0,"aRed":0,"hCards":1,"aCards":3}}},
+      {"id":"W11_M5","week":11,"h":2,"a":11,"date":"11. Hafta","time":"Tamamlandı","pred":null,"actual":{"hg":3,"ag":0,"htHg":2,"htAg":0,"stats":{"hPoss":69,"aPoss":31,"hXg":3.94,"aXg":0.29,"hXgot":3.65,"aXgot":0.07,"hBigChances":4,"aBigChances":0,"hShots":20,"aShots":3,"hSot":10,"aSot":1,"hBoxShots":13,"aBoxShots":1,"hBoxEntries":79,"aBoxEntries":44,"hCorners":4,"aCorners":1,"hYellow":3,"aYellow":3,"hRed":0,"aRed":1,"hCards":3,"aCards":4}}},
+      {"id":"W11_M6","week":11,"h":10,"a":5,"date":"11. Hafta","time":"Tamamlandı","pred":null,"actual":{"hg":0,"ag":5,"htHg":0,"htAg":2,"stats":{"hPoss":39,"aPoss":61,"hXg":2.27,"aXg":1.17,"hXgot":1.55,"aXgot":2.93,"hBigChances":4,"aBigChances":3,"hShots":22,"aShots":10,"hSot":8,"aSot":6,"hBoxShots":14,"aBoxShots":5,"hBoxEntries":47,"aBoxEntries":72,"hCorners":7,"aCorners":1,"hYellow":1,"aYellow":1,"hRed":0,"aRed":0,"hCards":1,"aCards":1}}},
+      {"id":"W11_M7","week":11,"h":13,"a":1,"date":"11. Hafta","time":"Tamamlandı","pred":null,"actual":{"hg":0,"ag":2,"htHg":0,"htAg":2,"stats":{"hPoss":38,"aPoss":62,"hXg":2.13,"aXg":2.84,"hXgot":1.6,"aXgot":1.18,"hBigChances":6,"aBigChances":5,"hShots":14,"aShots":21,"hSot":2,"aSot":5,"hBoxShots":13,"aBoxShots":16,"hBoxEntries":60,"aBoxEntries":55,"hCorners":5,"aCorners":4,"hYellow":1,"aYellow":1,"hRed":0,"aRed":0,"hCards":1,"aCards":1}}},
+      {"id":"W11_M8","week":11,"h":9,"a":12,"date":"11. Hafta","time":"Tamamlandı","pred":null,"actual":{"hg":2,"ag":1,"htHg":1,"htAg":1,"stats":{"hPoss":62,"aPoss":38,"hXg":3.59,"aXg":0.7,"hXgot":1.91,"aXgot":1.18,"hBigChances":7,"aBigChances":1,"hShots":24,"aShots":9,"hSot":6,"aSot":4,"hBoxShots":17,"aBoxShots":9,"hBoxEntries":63,"aBoxEntries":38,"hCorners":8,"aCorners":2,"hYellow":0,"aYellow":3,"hRed":0,"aRed":0,"hCards":0,"aCards":3}}},
+      {"id":"W12_M0","week":12,"h":3,"a":9,"date":"12. Hafta","time":"Tamamlandı","pred":null,"actual":{"hg":0,"ag":2,"htHg":0,"htAg":1,"stats":{"hPoss":56,"aPoss":44,"hXg":0.56,"aXg":1.19,"hXgot":1.02,"aXgot":1.57,"hBigChances":1,"aBigChances":3,"hShots":16,"aShots":10,"hSot":7,"aSot":5,"hBoxShots":4,"aBoxShots":5,"hBoxEntries":86,"aBoxEntries":33,"hCorners":7,"aCorners":4,"hYellow":2,"aYellow":5,"hRed":0,"aRed":0,"hCards":2,"aCards":5}}},
+      {"id":"W12_M1","week":12,"h":11,"a":15,"date":"12. Hafta","time":"Tamamlandı","pred":null,"actual":{"hg":1,"ag":0,"htHg":1,"htAg":0,"stats":{"hPoss":37,"aPoss":63,"hXg":0.49,"aXg":0.96,"hXgot":0.88,"aXgot":0.62,"hBigChances":1,"aBigChances":4,"hShots":7,"aShots":13,"hSot":2,"aSot":2,"hBoxShots":6,"aBoxShots":6,"hBoxEntries":52,"aBoxEntries":61,"hCorners":1,"aCorners":3,"hYellow":1,"aYellow":2,"hRed":0,"aRed":0,"hCards":1,"aCards":2}}},
+      {"id":"W12_M2","week":12,"h":0,"a":16,"date":"12. Hafta","time":"Tamamlandı","pred":null,"actual":{"hg":2,"ag":1,"htHg":1,"htAg":0,"stats":{"hPoss":56,"aPoss":44,"hXg":1.7,"aXg":0.88,"hXgot":1.7,"aXgot":1.36,"hBigChances":3,"aBigChances":1,"hShots":11,"aShots":18,"hSot":5,"aSot":7,"hBoxShots":9,"aBoxShots":8,"hBoxEntries":66,"aBoxEntries":38,"hCorners":5,"aCorners":8,"hYellow":2,"aYellow":1,"hRed":0,"aRed":0,"hCards":2,"aCards":1}}},
+      {"id":"W12_M3","week":12,"h":7,"a":5,"date":"12. Hafta","time":"Tamamlandı","pred":null,"actual":{"hg":2,"ag":2,"htHg":0,"htAg":0,"stats":{"hPoss":37,"aPoss":63,"hXg":1.39,"aXg":0.58,"hXgot":1.55,"aXgot":1.5,"hBigChances":2,"aBigChances":0,"hShots":14,"aShots":13,"hSot":5,"aSot":6,"hBoxShots":4,"aBoxShots":9,"hBoxEntries":41,"aBoxEntries":58,"hCorners":4,"aCorners":5,"hYellow":4,"aYellow":6,"hRed":0,"aRed":0,"hCards":4,"aCards":6}}},
+      {"id":"W12_M4","week":12,"h":14,"a":2,"date":"12. Hafta","time":"Tamamlandı","pred":null,"actual":{"hg":2,"ag":4,"htHg":1,"htAg":2,"stats":{"hPoss":50,"aPoss":50,"hXg":0.77,"aXg":1.42,"hXgot":1.75,"aXgot":1.54,"hBigChances":3,"aBigChances":4,"hShots":10,"aShots":16,"hSot":6,"aSot":7,"hBoxShots":6,"aBoxShots":9,"hBoxEntries":49,"aBoxEntries":62,"hCorners":2,"aCorners":3,"hYellow":1,"aYellow":3,"hRed":0,"aRed":0,"hCards":1,"aCards":3}}},
+      {"id":"W12_M5","week":12,"h":1,"a":17,"date":"12. Hafta","time":"Tamamlandı","pred":null,"actual":{"hg":1,"ag":0,"htHg":1,"htAg":0,"stats":{"hPoss":71,"aPoss":29,"hXg":2.43,"aXg":0.59,"hXgot":1.95,"aXgot":0.51,"hBigChances":6,"aBigChances":1,"hShots":24,"aShots":7,"hSot":9,"aSot":1,"hBoxShots":12,"aBoxShots":3,"hBoxEntries":129,"aBoxEntries":20,"hCorners":11,"aCorners":4,"hYellow":0,"aYellow":2,"hRed":0,"aRed":0,"hCards":0,"aCards":2}}},
+      {"id":"W12_M6","week":12,"h":12,"a":8,"date":"12. Hafta","time":"Tamamlandı","pred":null,"actual":{"hg":0,"ag":1,"htHg":0,"htAg":0,"stats":{"hPoss":55,"aPoss":45,"hXg":0.95,"aXg":2.01,"hXgot":0.76,"aXgot":1.27,"hBigChances":3,"aBigChances":4,"hShots":15,"aShots":11,"hSot":5,"aSot":4,"hBoxShots":8,"aBoxShots":9,"hBoxEntries":64,"aBoxEntries":65,"hCorners":5,"aCorners":5,"hYellow":2,"aYellow":1,"hRed":0,"aRed":0,"hCards":2,"aCards":1}}},
+      {"id":"W12_M7","week":12,"h":4,"a":13,"date":"12. Hafta","time":"Tamamlandı","pred":null,"actual":{"hg":2,"ag":1,"htHg":1,"htAg":1,"stats":{"hPoss":51,"aPoss":49,"hXg":2.01,"aXg":1.27,"hXgot":1.62,"aXgot":0.76,"hBigChances":4,"aBigChances":1,"hShots":14,"aShots":7,"hSot":4,"aSot":2,"hBoxShots":11,"aBoxShots":6,"hBoxEntries":62,"aBoxEntries":31,"hCorners":4,"aCorners":1,"hYellow":5,"aYellow":2,"hRed":0,"aRed":0,"hCards":5,"aCards":2}}},
+      {"id":"W12_M8","week":12,"h":6,"a":10,"date":"12. Hafta","time":"Tamamlandı","pred":null,"actual":{"hg":4,"ag":2,"htHg":0,"htAg":1,"stats":{"hPoss":66,"aPoss":34,"hXg":1.83,"aXg":1.33,"hXgot":1.51,"aXgot":1.58,"hBigChances":2,"aBigChances":3,"hShots":26,"aShots":11,"hSot":5,"aSot":3,"hBoxShots":20,"aBoxShots":4,"hBoxEntries":79,"aBoxEntries":51,"hCorners":3,"aCorners":1,"hYellow":0,"aYellow":3,"hRed":0,"aRed":0,"hCards":0,"aCards":3}}},
+      {"id":"W13_M0","week":13,"h":13,"a":14,"date":"27 Kasım","time":"Tamamlandı","pred":null,"actual":{"hg":1,"ag":2,"htHg":1,"htAg":1,"stats":{"hPoss":50,"aPoss":50,"hXg":0.47,"aXg":1.73,"hXgot":0.17,"aXgot":1.47,"hBigChances":1,"aBigChances":2,"hShots":12,"aShots":12,"hSot":2,"aSot":4,"hBoxShots":4,"aBoxShots":8,"hBoxEntries":47,"aBoxEntries":75,"hCorners":3,"aCorners":3,"hYellow":6,"aYellow":3,"hRed":0,"aRed":0,"hCards":6,"aCards":3}}},
+      {"id":"W13_M1","week":13,"h":9,"a":4,"date":"27 Kasım","time":"Tamamlandı","pred":null,"actual":{"hg":3,"ag":2,"htHg":1,"htAg":1,"stats":{"hPoss":54,"aPoss":46,"hXg":2.19,"aXg":1.3,"hXgot":2.58,"aXgot":1.31,"hBigChances":3,"aBigChances":3,"hShots":17,"aShots":13,"hSot":7,"aSot":6,"hBoxShots":11,"aBoxShots":9,"hBoxEntries":43,"aBoxEntries":53,"hCorners":5,"aCorners":2,"hYellow":1,"aYellow":2,"hRed":0,"aRed":0,"hCards":1,"aCards":2}}},
+      {"id":"W13_M2","week":13,"h":16,"a":11,"date":"28 Kasım","time":"Tamamlandı","pred":null,"actual":{"hg":3,"ag":1,"htHg":3,"htAg":0,"stats":{"hPoss":53,"aPoss":47,"hXg":1.97,"aXg":1.01,"hXgot":2.8,"aXgot":1.15,"hBigChances":3,"aBigChances":2,"hShots":14,"aShots":14,"hSot":5,"aSot":2,"hBoxShots":7,"aBoxShots":5,"hBoxEntries":36,"aBoxEntries":59,"hCorners":5,"aCorners":1,"hYellow":3,"aYellow":4,"hRed":0,"aRed":0,"hCards":3,"aCards":4}}},
+      {"id":"W13_M3","week":13,"h":15,"a":3,"date":"28 Kasım","time":"Tamamlandı","pred":null,"actual":{"hg":1,"ag":2,"htHg":0,"htAg":0,"stats":null}},
+      {"id":"W13_M4","week":13,"h":10,"a":7,"date":"29 Kasım","time":"13:30","pred":null,"actual":null},
+      {"id":"W13_M5","week":13,"h":17,"a":6,"date":"29 Kasım","time":"16:00","pred":null,"actual":null},
+      {"id":"W13_M6","week":13,"h":5,"a":12,"date":"29 Kasım","time":"19:00","pred":null,"actual":null},
+      {"id":"W13_M7","week":13,"h":8,"a":1,"date":"30 Kasım","time":"19:00","pred":null,"actual":null},
+      {"id":"W13_M8","week":13,"h":2,"a":0,"date":"30 Kasım","time":"21:00","pred":null,"actual":null}
+    ];
+
+    function buildCleanSchedule(teamsList = BASE_TEAMS) {
+      const n = teamsList.length;
+      const halfRounds = n - 1;
+      const matchesPerRound = n / 2;
+      const schedule = [];
+
+      const rotating = [];
+      for (let i = 1; i < n; i++) rotating.push(i);
+
+      for (let round = 0; round < halfRounds; round++) {
+        const week1 = round + 1;
+        const week2 = round + halfRounds + 1;
+        const order = [0, ...rotating];
+
+        for (let m = 0; m < matchesPerRound; m++) {
+          const tA = order[m];
+          const tB = order[n - 1 - m];
+          const swapHome = (round + m) % 2 === 1;
+
+          const h1 = swapHome ? tB : tA;
+          const a1 = swapHome ? tA : tB;
+          schedule.push({
+            id: `W${week1}_M${m}`,
+            week: week1,
+            h: h1,
+            a: a1,
+            date: `${week1}. Hafta`,
+            time: "17:00",
+            pred: null,
+            actual: null,
+            odds: null
+          });
+
+          schedule.push({
+            id: `W${week2}_M${m}`,
+            week: week2,
+            h: a1,
+            a: h1,
+            date: `${week2}. Hafta`,
+            time: "17:00",
+            pred: null,
+            actual: null,
+            odds: null
+          });
+        }
+
+        const last = rotating.pop();
+        rotating.unshift(last);
+      }
+
+      const seededById = new Map(SEEDED_MATCHES.map(item => [item.id, item]));
+      return schedule.map(baseItem => {
+        const seeded = seededById.get(baseItem.id);
+        // 13. haftada hatalı eski eşleşmelerin kalmaması için resmi 13. hafta listesini önceliklendir
+        if (baseItem.week === 13 && seeded) {
+          return { ...baseItem, ...seeded };
+        }
+        return seeded ? { ...baseItem, ...seeded } : baseItem;
+      });
+    }
+
+    // JSON yedeğindeki kayık takım (h/a) eşleşmelerini alıp yalnızca sonuç ve Sofascore istatistiklerini id üzerinden korur
+    function mergeSchedulePreservingTeams(rawSchedule, baseSchedule) {
+      const safeSchedule = Array.isArray(rawSchedule) ? rawSchedule : [];
+      const byId = new Map();
+
+      safeSchedule.forEach(item => {
+        if (!item || typeof item !== 'object' || !item.id) return;
+        byId.set(String(item.id), item);
+      });
+
+      const merged = baseSchedule.map(baseItem => {
+        const found = byId.get(baseItem.id);
+        if (!found) return { ...baseItem };
+
+        const keepActual = found.actual && typeof found.actual === 'object'
+          ? {
+              hg: found.actual.hg ?? null,
+              ag: found.actual.ag ?? null,
+              htHg: found.actual.htHg ?? null,
+              htAg: found.actual.htAg ?? null,
+              stats: found.actual.stats ? { ...found.actual.stats } : null
+            }
+          : baseItem.actual;
+
+        const keepPred = found.pred && typeof found.pred === 'object'
+          ? { ...found.pred }
+          : baseItem.pred;
+
+        const keepOdds = found.odds && typeof found.odds === 'object'
+          ? { ...found.odds }
+          : baseItem.odds;
+
+        return {
+          ...baseItem,
+          date: baseItem.date || found.date,
+          time: keepActual && keepActual.hg !== null ? "Tamamlandı" : (baseItem.time || found.time),
+          actual: keepActual,
+          pred: keepPred,
+          odds: keepOdds
+        };
+      });
+
+      return merged;
+    }
+
+    function loadState() {
+      const fallbackSchedule = buildCleanSchedule(BASE_TEAMS);
+      const legacyKeys = ['lionsway_db_clean_v4', 'lionsway_db_clean_v3', 'lionsway_db_clean_v2', 'lionsway_db_stable_v1'];
+
+      for (const key of legacyKeys) {
+        try {
+          const raw = localStorage.getItem(key);
+          if (!raw) continue;
+          const parsed = JSON.parse(raw);
+          if (parsed && Array.isArray(parsed.teams) && parsed.teams.length === 18 && Array.isArray(parsed.schedule)) {
+            return {
+              teams: [...BASE_TEAMS],
+              currentWeek: Number(parsed.currentWeek) || 13,
+              schedule: mergeSchedulePreservingTeams(parsed.schedule, fallbackSchedule)
+            };
+          }
+        } catch (_) {}
+      }
+
+      return {
+        teams: [...BASE_TEAMS],
+        currentWeek: 13,
+        schedule: fallbackSchedule
+      };
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(APP));
+      } catch (_) {}
+    }
+
+    function calcAutoXg(shots, sot, poss, bigChances, boxShots) {
+      const s = Math.max(0, Number(shots) || 0);
+      const t = Math.max(0, Number(sot) || 0);
+      const p = Math.max(0, Number(poss) || 50);
+      const b = Math.max(0, Number(bigChances) || 0);
+      const box = Math.max(0, Number(boxShots) || Math.round(s * 0.55));
+      const raw = (s * 0.045) + (t * 0.085) + (box * 0.055) + (b * 0.24) + ((p - 50) * 0.004);
+      return Number(Math.max(0.08, raw).toFixed(2));
+    }
+
+    function computeTeamStats(upToWeekInclusive = 34) {
+      const stats = BASE_TEAMS.map(name => ({
+        name,
+        mp: 0, w: 0, d: 0, l: 0, gf: 0, ga: 0, gd: 0, pts: 0,
+        hMP: 0, hW: 0, hD: 0, hL: 0, hGF: 0, hGA: 0, hGD: 0, hPts: 0,
+        aMP: 0, aW: 0, aD: 0, aL: 0, aGF: 0, aGA: 0, aGD: 0, aPts: 0,
+        hXGF: 0, hXGA: 0, aXGF: 0, aXGA: 0,
+        hBigChances: 0, aBigChances: 0,
+        hBoxEntries: 0, aBoxEntries: 0,
+        hCornersFor: 0, hCornersAg: 0, aCornersFor: 0, aCornersAg: 0,
+        hYellow: 0, hRed: 0, hCards: 0, aYellow: 0, aRed: 0, aCards: 0,
+        htGoalsSum: 0, totalGoalsSum: 0, htSampleCount: 0, htRatio: 0.44,
+        recentMatches: []
+      }));
+
+      let totalLeagueGoals = 0;
+      let totalHomeGoals = 0;
+      let totalAwayGoals = 0;
+
+      const completed = APP.schedule
+        .filter(m => m.week <= upToWeekInclusive && m.actual && m.actual.hg !== null && m.actual.ag !== null)
+        .sort((x, y) => x.week - y.week);
+
+      completed.forEach(m => {
+        const h = stats[m.h];
+        const a = stats[m.a];
+        if (!h || !a) return;
+        const hg = Number(m.actual.hg);
+        const ag = Number(m.actual.ag);
+
+        totalLeagueGoals += (hg + ag);
+        totalHomeGoals += hg;
+        totalAwayGoals += ag;
+
+        const weekGap = Math.max(0, upToWeekInclusive - m.week);
+        const wFactor = weekGap <= 2 ? 1.5 : (weekGap <= 5 ? 1.2 : 0.9);
+
+        const st = m.actual.stats || {};
+        const hPoss = st.hPoss ?? 50;
+        const aPoss = st.aPoss ?? (100 - hPoss);
+        const hShots = st.hShots ?? Math.max(6, Math.round(hg * 4.5 + 7));
+        const aShots = st.aShots ?? Math.max(5, Math.round(ag * 4.5 + 6));
+        const hSOT = st.hSot ?? Math.max(hg, Math.round(hShots * 0.34));
+        const aSOT = st.aSot ?? Math.max(ag, Math.round(aShots * 0.33));
+        const hBig = st.hBigChances ?? Math.max(hg, 1);
+        const aBig = st.aBigChances ?? Math.max(ag, 1);
+        const hBoxEnt = st.hBoxEntries ?? Math.max(25, hShots * 3);
+        const aBoxEnt = st.aBoxEntries ?? Math.max(22, aShots * 3);
+
+        const baseHxG = st.hXg ?? calcAutoXg(hShots, hSOT, hPoss, hBig, st.hBoxShots);
+        const baseAxG = st.aXg ?? calcAutoXg(aShots, aSOT, aPoss, aBig, st.aBoxShots);
+        const xgotBoostH = st.hXgot != null ? (st.hXgot - baseHxG) * 0.2 : 0;
+        const xgotBoostA = st.aXgot != null ? (st.aXgot - baseAxG) * 0.2 : 0;
+        const hXg = Number(Math.max(0.1, baseHxG + xgotBoostH).toFixed(2));
+        const aXg = Number(Math.max(0.1, baseAxG + xgotBoostA).toFixed(2));
+
+        const hCorners = st.hCorners ?? 5;
+        const aCorners = st.aCorners ?? 4;
+        const hYellow = st.hYellow ?? (st.hCards ?? 2);
+        const aYellow = st.aYellow ?? (st.aCards ?? 2);
+        const hRed = st.hRed ?? 0;
+        const aRed = st.aRed ?? 0;
+        const hCards = st.hCards ?? (hYellow + hRed);
+        const aCards = st.aCards ?? (aYellow + aRed);
+
+        h.mp++; a.mp++;
+        h.hMP++; a.aMP++;
+        h.gf += hg; h.ga += ag;
+        a.gf += ag; a.ga += hg;
+        h.hGF += hg; h.hGA += ag;
+        a.aGF += ag; a.aGA += hg;
+
+        h.hXGF += (hg * 0.65 + hXg * 0.35) * wFactor;
+        h.hXGA += (ag * 0.65 + aXg * 0.35) * wFactor;
+        a.aXGF += (ag * 0.65 + aXg * 0.35) * wFactor;
+        a.aXGA += (hg * 0.65 + hXg * 0.35) * wFactor;
+
+        h.hBigChances += hBig; a.aBigChances += aBig;
+        h.hBoxEntries += hBoxEnt; a.aBoxEntries += aBoxEnt;
+        h.hCornersFor += hCorners; h.hCornersAg += aCorners;
+        a.aCornersFor += aCorners; a.aCornersAg += hCorners;
+        h.hYellow += hYellow; h.hRed += hRed; h.hCards += hCards;
+        a.aYellow += aYellow; a.aRed += aRed; a.aCards += aCards;
+
+        if (m.actual.htHg != null && m.actual.htAg != null) {
+          const htTotal = Number(m.actual.htHg) + Number(m.actual.htAg);
+          h.htGoalsSum += htTotal;
+          a.htGoalsSum += htTotal;
+          h.totalGoalsSum += (hg + ag);
+          a.totalGoalsSum += (hg + ag);
+          h.htSampleCount++;
+          a.htSampleCount++;
+        }
+
+        let hRes = 'D', aRes = 'D';
+        if (hg > ag) {
+          h.w++; h.hW++; h.pts += 3; h.hPts += 3;
+          a.l++; a.aL++;
+          hRes = 'W'; aRes = 'L';
+        } else if (hg < ag) {
+          a.w++; a.aW++; a.pts += 3; a.aPts += 3;
+          h.l++; h.hL++;
+          hRes = 'L'; aRes = 'W';
+        } else {
+          h.d++; h.hD++; h.pts += 1; h.hPts += 1;
+          a.d++; a.aD++; a.pts += 1; a.aPts += 1;
+        }
+
+        h.recentMatches.push({ week: m.week, res: hRes, score: `${hg}-${ag}`, opp: APP.teams[m.a] });
+        a.recentMatches.push({ week: m.week, res: aRes, score: `${ag}-${hg}`, opp: APP.teams[m.h] });
+      });
+
+      const matchCount = completed.length || 1;
+      const leagueAvgH = totalHomeGoals / matchCount || 1.45;
+      const leagueAvgA = totalAwayGoals / matchCount || 1.25;
+
+      stats.forEach(t => {
+        t.gd = t.gf - t.ga;
+        t.hGD = t.hGF - t.hGA;
+        t.aGD = t.aGF - t.aGA;
+        t.hAvgGF = t.hMP ? (t.hGF / t.hMP) : leagueAvgH;
+        t.hAvgGA = t.hMP ? (t.hGA / t.hMP) : leagueAvgA;
+        t.aAvgGF = t.aMP ? (t.aGF / t.aMP) : leagueAvgA;
+        t.aAvgGA = t.aMP ? (t.aGA / t.aMP) : leagueAvgH;
+
+        const wDenomH = Math.max(0.5, t.hMP * 1.15);
+        const wDenomA = Math.max(0.5, t.aMP * 1.15);
+        t.hXGF = t.hMP ? (t.hXGF / wDenomH) : t.hAvgGF;
+        t.hXGA = t.hMP ? (t.hXGA / wDenomH) : t.hAvgGA;
+        t.aXGF = t.aMP ? (t.aXGF / wDenomA) : t.aAvgGF;
+        t.aXGA = t.aMP ? (t.aXGA / wDenomA) : t.aAvgGA;
+
+        t.hBigAvg = t.hMP ? (t.hBigChances / t.hMP) : 2.2;
+        t.aBigAvg = t.aMP ? (t.aBigChances / t.aMP) : 1.8;
+        t.hBoxEntAvg = t.hMP ? (t.hBoxEntries / t.hMP) : 50;
+        t.aBoxEntAvg = t.aMP ? (t.aBoxEntries / t.aMP) : 45;
+
+        t.hCornersFor = t.hMP ? (t.hCornersFor / t.hMP) : 5.2;
+        t.hCornersAg = t.hMP ? (t.hCornersAg / t.hMP) : 4.5;
+        t.aCornersFor = t.aMP ? (t.aCornersFor / t.aMP) : 4.4;
+        t.aCornersAg = t.aMP ? (t.aCornersAg / t.aMP) : 5.3;
+
+        t.hYellow = t.hMP ? (t.hYellow / t.hMP) : 2.1;
+        t.hRed = t.hMP ? (t.hRed / t.hMP) : 0.1;
+        t.hCards = t.hMP ? (t.hCards / t.hMP) : 2.2;
+        t.aYellow = t.aMP ? (t.aYellow / t.aMP) : 2.3;
+        t.aRed = t.aMP ? (t.aRed / t.aMP) : 0.1;
+        t.aCards = t.aMP ? (t.aCards / t.aMP) : 2.4;
+
+        t.htRatio = (t.htSampleCount > 0 && t.totalGoalsSum > 0)
+          ? Math.min(0.65, Math.max(0.25, t.htGoalsSum / t.totalGoalsSum))
+          : 0.44;
+      });
+
+      return {
+        teams: stats,
+        completedCount: completed.length,
+        totalLeagueGoals,
+        avgLeagueGoals: completed.length ? (totalLeagueGoals / completed.length) : 2.75,
+        leagueAvgH,
+        leagueAvgA
+      };
+    }
+
+    function poisson(lambda, k) {
+      let f = 1;
+      for (let i = 2; i <= k; i++) f *= i;
+      return (Math.pow(lambda, k) * Math.exp(-lambda)) / f;
+    }
+
+    function runMatchModel(match, adjH = 0, adjA = 0, odds = { o1: 2.10, oX: 3.40, o2: 3.30 }) {
+      const db = computeTeamStats(match.week);
+      const h = db.teams[match.h];
+      const a = db.teams[match.a];
+
+      const hAttack = (h.hGF / Math.max(0.2, h.hMP || 1) / db.leagueAvgH) * 0.68 + (h.hXGF / db.leagueAvgH) * 0.32;
+      const aDefense = (a.aGA / Math.max(0.2, a.aMP || 1) / db.leagueAvgH) * 0.68 + (a.aXGA / db.leagueAvgH) * 0.32;
+      const aAttack = (a.aGF / Math.max(0.2, a.aMP || 1) / db.leagueAvgA) * 0.68 + (a.aXGF / db.leagueAvgA) * 0.32;
+      const hDefense = (h.hGA / Math.max(0.2, h.hMP || 1) / db.leagueAvgA) * 0.68 + (h.hXGA / db.leagueAvgA) * 0.32;
+
+      const lambdaH = Math.max(0.25, db.leagueAvgH * hAttack * aDefense * (1 + adjH / 100));
+      const lambdaA = Math.max(0.20, db.leagueAvgA * aAttack * hDefense * (1 + adjA / 100));
+
+      const rho = -0.10;
+      const matrix = [];
+      let p1 = 0, pX = 0, p2 = 0, pO25 = 0, pO35 = 0, pBtts = 0;
+
+      for (let i = 0; i <= 6; i++) {
+        for (let j = 0; j <= 6; j++) {
+          let prob = poisson(lambdaH, i) * poisson(lambdaA, j);
+          if (i === 0 && j === 0) prob *= (1 - lambdaH * lambdaA * rho);
+          else if (i === 0 && j === 1) prob *= (1 + lambdaH * rho);
+          else if (i === 1 && j === 0) prob *= (1 + lambdaA * rho);
+          else if (i === 1 && j === 1) prob *= (1 - rho);
+          prob = Math.max(0, prob);
+
+          matrix.push({ hg: i, ag: j, p: prob });
+          if (i > j) p1 += prob;
+          else if (i === j) pX += prob;
+          else p2 += prob;
+          if (i + j > 2) pO25 += prob;
+          if (i + j > 3) pO35 += prob;
+          if (i > 0 && j > 0) pBtts += prob;
+        }
+      }
+
+      const sumP = matrix.reduce((s, x) => s + x.p, 0) || 1;
+      matrix.forEach(x => x.p /= sumP);
+      p1 /= sumP; pX /= sumP; p2 /= sumP; pO25 /= sumP; pO35 /= sumP; pBtts /= sumP;
+      matrix.sort((x, y) => y.p - x.p);
+
+      const htRatioH = h.htRatio || 0.44;
+      const htRatioA = a.htRatio || 0.44;
+      const htLH = lambdaH * htRatioH;
+      const htLA = lambdaA * htRatioA;
+      let htP1 = 0, htPX = 0, htP2 = 0, htO05 = 0, htO15 = 0;
+      for (let i = 0; i <= 4; i++) {
+        for (let j = 0; j <= 4; j++) {
+          const hp = poisson(htLH, i) * poisson(htLA, j);
+          if (i > j) htP1 += hp;
+          else if (i === j) htPX += hp;
+          else htP2 += hp;
+          if (i + j >= 1) htO05 += hp;
+          if (i + j >= 2) htO15 += hp;
+        }
+      }
+
+      const marketCandidates = [
+        { code: "2.5 ÜST", prob: pO25, minThresh: 0.56, filter: s => (s.hg + s.ag) >= 3 },
+        { code: "2.5 ALT", prob: 1 - pO25, minThresh: 0.57, filter: s => (s.hg + s.ag) <= 2 },
+        { code: "KG VAR", prob: pBtts, minThresh: 0.58, filter: s => s.hg >= 1 && s.ag >= 1 },
+        { code: "İY X", prob: htPX, minThresh: 0.46, filter: null },
+        { code: "MS 1", prob: p1, minThresh: 0.50, filter: s => s.hg > s.ag },
+        { code: "MS 2", prob: p2, minThresh: 0.50, filter: s => s.ag > s.hg },
+        { code: "MS X", prob: pX, minThresh: 0.34, filter: s => s.hg === s.ag }
+      ];
+
+      let bestPick = marketCandidates[0];
+      let bestScore = -1;
+      marketCandidates.forEach(c => {
+        const score = c.prob - (c.minThresh - 0.45);
+        if (c.prob >= c.minThresh && score > bestScore) {
+          bestScore = score;
+          bestPick = c;
+        }
+      });
+
+      if (bestScore < 0) {
+        bestPick = [
+          { code: "MS 1", prob: p1, filter: s => s.hg > s.ag },
+          { code: "MS X", prob: pX, filter: s => s.hg === s.ag },
+          { code: "MS 2", prob: p2, filter: s => s.ag > s.hg }
+        ].sort((x, y) => y.prob - x.prob)[0];
+      }
+
+      const coherentScores = bestPick.filter ? matrix.filter(bestPick.filter) : matrix;
+      const topScore = coherentScores.length ? coherentScores[0] : matrix[0];
+
+      const expCorners = ((h.hCornersFor + a.aCornersAg) / 2 + (a.aCornersFor + h.hCornersAg) / 2);
+      const expYellow = h.hYellow + a.aYellow;
+      const expRed = h.hRed + a.aRed;
+      const expCards = h.hCards + a.aCards;
+
+      const ev1 = (p1 * odds.o1) - 1;
+      const evX = (pX * odds.oX) - 1;
+      const ev2 = (p2 * odds.o2) - 1;
+
+      const bestVal = [
+        { label: `MS 1 (${h.name})`, ev: ev1, odd: odds.o1, prob: p1 },
+        { label: "MS X (Beraberlik)", ev: evX, odd: odds.oX, prob: pX },
+        { label: `MS 2 (${a.name})`, ev: ev2, odd: odds.o2, prob: p2 }
+      ].sort((x, y) => y.ev - x.ev)[0];
+
+      return {
+        h, a, lambdaH, lambdaA,
+        p1, pX, p2, pO25, pO35, pBtts,
+        htP1, htPX, htP2, htO05, htO15,
+        matrix, topScore, bestPick,
+        expCorners, expYellow, expRed, expCards,
+        ev1, evX, ev2,
+        fair1: (1 / Math.max(0.01, p1)).toFixed(2),
+        fairX: (1 / Math.max(0.01, pX)).toFixed(2),
+        fair2: (1 / Math.max(0.01, p2)).toFixed(2),
+        bestVal
+      };
+    }
+
+    let APP = loadState();
+    let selectedWeek = APP.currentWeek || 13;
+    let activeMatchId = null;
+    let currentScope = 'all';
+
+    function getMatchById(id) {
+      return APP.schedule.find(m => m.id === id) || null;
+    }
+
+    function showPage(pageId) {
+      ['home', 'data', 'match'].forEach(id => {
+        document.getElementById(id).classList.toggle('hide', id !== pageId);
+      });
+      document.querySelectorAll('nav button').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.page === pageId);
+      });
+      if (pageId === 'home') renderHome();
+      if (pageId === 'data') renderTable();
+    }
+
+    document.getElementById('enter').addEventListener('click', () => {
+      const intro = document.getElementById('intro');
+      intro.style.opacity = '0';
+      setTimeout(() => {
+        intro.classList.add('hide');
+        const mainEl = document.querySelector('main');
+        mainEl.classList.remove('stage-enter');
+        void mainEl.offsetWidth;
+        mainEl.classList.add('stage-enter');
+      }, 450);
+      renderHome();
+    });
+
+    document.getElementById('brand').addEventListener('click', () => showPage('home'));
+    document.querySelectorAll('nav button').forEach(btn => {
+      btn.addEventListener('click', () => showPage(btn.dataset.page));
+    });
+
+    function evaluatePrediction(m) {
+      if (!m.pred || !m.actual || m.actual.hg === null || m.actual.ag === null) return null;
+      if (m.pred.hg === m.actual.hg && m.pred.ag === m.actual.ag) return 'EXACT';
+      const pOut = m.pred.hg > m.pred.ag ? '1' : (m.pred.hg < m.pred.ag ? '2' : 'X');
+      const aOut = m.actual.hg > m.actual.ag ? '1' : (m.actual.hg < m.actual.ag ? '2' : 'X');
+      return pOut === aOut ? 'OUTCOME' : 'MISS';
+    }
+
+    function renderHome() {
+      const db = computeTeamStats(34);
+      document.getElementById('headerWeekBadge').textContent = `${selectedWeek}. HAFTA · 2026/27`;
+      document.getElementById('homeEyebrow').textContent = `MATCHDAY CENTER · ${selectedWeek}. HAFTA`;
+      document.getElementById('fixturePanelTitle').textContent = `${selectedWeek}. HAFTA FİKSTÜRÜ`;
+
+      const weekMatches = APP.schedule.filter(m => m.week === selectedWeek);
+      document.getElementById('weekSummaryTag').textContent = `${weekMatches.length} KARŞILAŞMA`;
+
+      document.getElementById('statPlayedCount').textContent = db.completedCount;
+      document.getElementById('statTotalGoals').textContent = db.totalLeagueGoals;
+      document.getElementById('statAvgGoals').textContent = db.avgLeagueGoals.toFixed(2);
+      document.getElementById('playedWeeksLabel').textContent = `${db.completedCount} MAÇ KAYITLI`;
+
+      const weekBar = document.getElementById('weekBar');
+      weekBar.innerHTML = '';
+      for (let w = 1; w <= 34; w++) {
+        const wMatches = APP.schedule.filter(x => x.week === w);
+        const hasActual = wMatches.some(x => x.actual && x.actual.hg !== null);
+        const btn = document.createElement('button');
+        btn.className = `week-btn ${w === selectedWeek ? 'active' : ''} ${hasActual ? 'done' : ''}`;
+        btn.textContent = `${w}. H`;
+        btn.addEventListener('click', () => {
+          selectedWeek = w;
+          APP.currentWeek = w;
+          saveState();
+          renderHome();
+        });
+        weekBar.appendChild(btn);
+        if (w === selectedWeek) {
+          requestAnimationFrame(() => {
+            btn.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+          });
+        }
+      }
+
+      const fixturesEl = document.getElementById('fixtures');
+      fixturesEl.innerHTML = '';
+
+      weekMatches.forEach(m => {
+        const hName = APP.teams[m.h] || `Takım ${m.h}`;
+        const aName = APP.teams[m.a] || `Takım ${m.a}`;
+        const hasActual = m.actual && m.actual.hg !== null && m.actual.ag !== null;
+        const hasPred = m.pred && m.pred.hg !== null && m.pred.ag !== null;
+        const evalRes = evaluatePrediction(m);
+
+        let badgeHtml = '';
+        if (evalRes === 'EXACT') {
+          badgeHtml = `<span class="hit-badge hit-exact mono">TAM SKOR İSABETİ</span>`;
+        } else if (evalRes === 'OUTCOME') {
+          badgeHtml = `<span class="hit-badge hit-outcome mono">SONUÇ İSABETİ (${m.pred.pick || ''})</span>`;
+        } else if (evalRes === 'MISS') {
+          badgeHtml = `<span class="hit-badge hit-miss mono">FARKLI SKOR</span>`;
+        } else if (hasPred && m.pred.pick) {
+          badgeHtml = `<span class="hit-badge hit-outcome mono">ÖNERİ: ${m.pred.pick}</span>`;
+        }
+
+        const card = document.createElement('button');
+        card.className = 'fixture';
+        card.innerHTML = `
+          <small class="mono">${m.date || `${m.week}. Hafta`} · ${m.time || '17:00'}</small>
+          <div class="clubs">
+            <span>${hName}</span>
+            <span class="vs mono">VS</span>
+            <span>${aName}</span>
+          </div>
+          <div class="score-cols mono">
+            <div class="sc-box">
+              <span>TAHMİN</span>
+              <b>${hasPred ? `${m.pred.hg} - ${m.pred.ag}` : '–'}</b>
+            </div>
+            <div class="sc-box">
+              <span>GERÇEK</span>
+              <b>${hasActual ? `${m.actual.hg} - ${m.actual.ag}` : 'Bekleniyor'}</b>
+            </div>
+          </div>
+          ${badgeHtml}
+          <em class="mono">${hasActual ? 'İSTATİSTİK & ANALİZ AÇ →' : 'DETAYLI ANALİZ & SONUÇ GİR →'}</em>
+        `;
+        card.addEventListener('click', () => openMatch(m.id));
+        fixturesEl.appendChild(card);
+      });
+
+      let exactCount = 0, outcomeCount = 0, missCount = 0;
+      APP.schedule.forEach(m => {
+        const ev = evaluatePrediction(m);
+        if (ev === 'EXACT') exactCount++;
+        else if (ev === 'OUTCOME') outcomeCount++;
+        else if (ev === 'MISS') missCount++;
+      });
+      const totalEval = exactCount + outcomeCount + missCount;
+      const hitTotal = exactCount + outcomeCount;
+      const hitRate = totalEval > 0 ? Math.round((hitTotal / totalEval) * 100) : 0;
+
+      document.getElementById('accRateLabel').textContent = totalEval > 0 ? `%${hitRate} İSABET (${totalEval})` : 'HENÜZ KIYAS YOK';
+      document.getElementById('accuracySummary').innerHTML = `
+        <div class="quick-row mono"><span>Tam Skor İsabeti</span><b>${exactCount}</b></div>
+        <div class="quick-row mono"><span>1X2 / Sonuç İsabeti</span><b>${outcomeCount}</b></div>
+        <div class="quick-row mono"><span>Farklı Sonuç</span><b>${missCount}</b></div>
+      `;
+
+      const ranked = [...db.teams].sort((x, y) => (y.pts - x.pts) || (y.gd - x.gd) || (y.gf - x.gf));
+      document.getElementById('top').innerHTML = ranked.slice(0, 5).map((t, idx) => `
+        <div class="quick-row">
+          <span><b class="mono" style="margin-right:8px;">${idx + 1}.</b>${t.name}</span>
+          <b class="mono">${t.pts} P</b>
+        </div>
+      `).join('');
+    }
+
+    function renderTable() {
+      const db = computeTeamStats(34);
+      const thead = document.getElementById('thead');
+      const tbody = document.getElementById('tbody');
+
+      const sorted = [...db.teams].sort((a, b) => {
+        if (currentScope === 'home') return (b.hPts - a.hPts) || (b.hGD - a.hGD) || (b.hGF - a.hGF);
+        if (currentScope === 'away') return (b.aPts - a.aPts) || (b.aGD - a.aGD) || (b.aGF - a.aGF);
+        return (b.pts - a.pts) || (b.gd - a.gd) || (b.gf - a.gf);
+      });
+
+      thead.innerHTML = `
+        <tr>
+          <th>#</th>
+          <th>TAKIM</th>
+          <th>O</th>
+          <th>G</th>
+          <th>B</th>
+          <th>M</th>
+          <th>AG</th>
+          <th>YG</th>
+          <th>AV</th>
+          <th>ORT xGF</th>
+          <th>ORT xGA</th>
+          <th>P</th>
+        </tr>
+      `;
+
+      tbody.innerHTML = sorted.map((t, i) => {
+        const mp = currentScope === 'home' ? t.hMP : (currentScope === 'away' ? t.aMP : t.mp);
+        const w = currentScope === 'home' ? t.hW : (currentScope === 'away' ? t.aW : t.w);
+        const d = currentScope === 'home' ? t.hD : (currentScope === 'away' ? t.aD : t.d);
+        const l = currentScope === 'home' ? t.hL : (currentScope === 'away' ? t.aL : t.l);
+        const gf = currentScope === 'home' ? t.hGF : (currentScope === 'away' ? t.aGF : t.gf);
+        const ga = currentScope === 'home' ? t.hGA : (currentScope === 'away' ? t.aGA : t.ga);
+        const gd = currentScope === 'home' ? t.hGD : (currentScope === 'away' ? t.aGD : t.gd);
+        const pts = currentScope === 'home' ? t.hPts : (currentScope === 'away' ? t.aPts : t.pts);
+        const xgf = currentScope === 'away' ? t.aXGF : t.hXGF;
+        const xga = currentScope === 'away' ? t.aXGA : t.hXGA;
+
+        return `
+          <tr>
+            <td class="rank">${i + 1}</td>
+            <td style="font-family:'Inter',sans-serif; font-weight:700; color:#fff;">${t.name}</td>
+            <td>${mp}</td>
+            <td>${w}</td>
+            <td>${d}</td>
+            <td>${l}</td>
+            <td>${gf}</td>
+            <td>${ga}</td>
+            <td>${gd > 0 ? `+${gd}` : gd}</td>
+            <td>${xgf.toFixed(2)}</td>
+            <td>${xga.toFixed(2)}</td>
+            <td style="color:var(--gold-bright); font-weight:800;">${pts}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    document.querySelectorAll('#toggle button').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#toggle button').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        currentScope = btn.dataset.scope;
+        renderTable();
+      });
+    });
+
+    function openMatch(matchId) {
+      const m = getMatchById(matchId);
+      if (!m) return;
+      activeMatchId = m.id;
+      showPage('match');
+
+      const db = computeTeamStats(m.week);
+      const h = db.teams[m.h];
+      const a = db.teams[m.a];
+
+      document.getElementById('matchTitle').textContent = `${h.name} vs ${a.name}`;
+      document.getElementById('matchMeta').textContent = `${m.date || `${m.week}. Hafta`} · ${m.time || '17:00'} · Ev Sahibi: ${h.name} · Deplasman: ${a.name}`;
+
+      const actualText = (m.actual && m.actual.hg !== null && m.actual.ag !== null)
+        ? `MS ${m.actual.hg} - ${m.actual.ag}`
+        : (m.time || '17:00');
+
+      document.getElementById('banner').innerHTML = `
+        <div>
+          <small>EV SAHİBİ</small>
+          <b>${h.name}</b>
+        </div>
+        <strong class="mono">${actualText}</strong>
+        <div>
+          <small>DEPLASMAN</small>
+          <b>${a.name}</b>
+        </div>
+      `;
+
+      document.getElementById('compare').innerHTML = `
+        <div class="teamcard">
+          <h3><span>${h.name} (İÇ SAHA)</span><span class="mono" style="color:var(--gold);">${h.hPts} P</span></h3>
+          <div class="rowstat"><span>İç Saha Form (G-B-M)</span><b class="mono">${h.hW}G - ${h.hD}B - ${h.hL}M</b></div>
+          <div class="rowstat"><span>İç Saha Gol / Maç (AG / YG)</span><b class="mono">${h.hAvgGF.toFixed(2)} / ${h.hAvgGA.toFixed(2)}</b></div>
+          <div class="rowstat"><span>İç Saha Beklenen Gol (xGF / xGA)</span><b class="mono">${h.hXGF.toFixed(2)} / ${h.hXGA.toFixed(2)}</b></div>
+          <div class="rowstat"><span>Büyük Şans / Ceza Sahası Giriş</span><b class="mono">${h.hBigAvg.toFixed(1)} / ${h.hBoxEntAvg.toFixed(0)}</b></div>
+          <div class="rowstat"><span>Korner / Kart Ortalaması</span><b class="mono">${h.hCornersFor.toFixed(1)}K · ${h.hCards.toFixed(1)}Krt</b></div>
+        </div>
+        <div class="teamcard">
+          <h3><span>${a.name} (DEPLASMAN)</span><span class="mono" style="color:var(--sky);">${a.aPts} P</span></h3>
+          <div class="rowstat"><span>Deplasman Form (G-B-M)</span><b class="mono">${a.aW}G - ${a.aD}B - ${a.aL}M</b></div>
+          <div class="rowstat"><span>Deplasman Gol / Maç (AG / YG)</span><b class="mono">${a.aAvgGF.toFixed(2)} / ${a.aAvgGA.toFixed(2)}</b></div>
+          <div class="rowstat"><span>Deplasman Beklenen Gol (xGF / xGA)</span><b class="mono">${a.aXGF.toFixed(2)} / ${a.aXGA.toFixed(2)}</b></div>
+          <div class="rowstat"><span>Büyük Şans / Ceza Sahası Giriş</span><b class="mono">${a.aBigAvg.toFixed(1)} / ${a.aBoxEntAvg.toFixed(0)}</b></div>
+          <div class="rowstat"><span>Korner / Kart Ortalaması</span><b class="mono">${a.aCornersFor.toFixed(1)}K · ${a.aCards.toFixed(1)}Krt</b></div>
+        </div>
+      `;
+
+      document.getElementById('lblHomeSquad').textContent = `${h.name} Kadro Etkisi`;
+      document.getElementById('lblAwaySquad').textContent = `${a.name} Kadro Etkisi`;
+      document.getElementById('inHomeSquad').value = 0;
+      document.getElementById('inAwaySquad').value = 0;
+      document.getElementById('valHomeSquad').textContent = '%0';
+      document.getElementById('valAwaySquad').textContent = '%0';
+
+      if (m.odds) {
+        document.getElementById('odd1').value = m.odds.o1;
+        document.getElementById('oddX').value = m.odds.oX;
+        document.getElementById('odd2').value = m.odds.o2;
+      }
+
+      document.getElementById('result').classList.add('hide');
+      document.getElementById('matchResultPanel').classList.add('hide');
+    }
+
+    document.getElementById('back').addEventListener('click', () => showPage('home'));
+
+    document.getElementById('inHomeSquad').addEventListener('input', e => {
+      const v = Number(e.target.value);
+      document.getElementById('valHomeSquad').textContent = `${v > 0 ? '+' : ''}%${v}`;
+    });
+
+    document.getElementById('inAwaySquad').addEventListener('input', e => {
+      const v = Number(e.target.value);
+      document.getElementById('valAwaySquad').textContent = `${v > 0 ? '+' : ''}%${v}`;
+    });
+
+    document.getElementById('predictWeekBtn').addEventListener('click', () => {
+      APP.schedule
+        .filter(m => m.week === selectedWeek)
+        .forEach(m => {
+          const odds = m.odds || { o1: 2.10, oX: 3.40, o2: 3.30 };
+          const res = runMatchModel(m, 0, 0, odds);
+          m.pred = {
+            hg: res.topScore.hg,
+            ag: res.topScore.ag,
+            pick: res.bestPick.code,
+            prob: res.topScore.p,
+            lh: res.lambdaH,
+            la: res.lambdaA
+          };
+        });
+      saveState();
+      renderHome();
+    });
+
+    document.getElementById('exportDbBtn').addEventListener('click', () => {
+      try {
+        const blob = new Blob([JSON.stringify(APP, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `lionsway_yedek_hafta_${selectedWeek}.json`;
+        a.click();
+        URL.revokeObjectURL(url);
+      } catch (_) {}
+    });
+
+    document.getElementById('importDbInput').addEventListener('change', e => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(String(reader.result || '{}'));
+          if (parsed && Array.isArray(parsed.schedule)) {
+            const cleanBase = buildCleanSchedule(BASE_TEAMS);
+            APP.schedule = mergeSchedulePreservingTeams(parsed.schedule, cleanBase);
+            if (parsed.currentWeek) {
+              selectedWeek = Number(parsed.currentWeek) || selectedWeek;
+              APP.currentWeek = selectedWeek;
+            }
+            saveState();
+            renderHome();
+            document.getElementById('dbSourceText').textContent = `Yedek yüklendi: ${file.name} (Takım eşleşmeleri korunarak sonuçlar işlendi).`;
+          }
+        } catch (_) {
+          document.getElementById('dbSourceText').textContent = 'JSON dosyası okunamadı, lütfen geçerli bir yedek seçin.';
+        }
+        e.target.value = '';
+      };
+      reader.readAsText(file);
+    });
+
+    function parseSofascoreText(rawText) {
+      const out = {};
+      const lines = rawText.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+      const parsePair = (str) => {
+        const m = str.match(/(-?\d+(?:[.,]\d+)?)\s*[:\-–—\s]+\s*(-?\d+(?:[.,]\d+)?)/);
+        if (!m) return null;
+        return { h: Number(m[1].replace(',', '.')), a: Number(m[2].replace(',', '.')) };
+      };
+
+      for (let i = 0; i < lines.length; i++) {
+        const low = lines[i].toLowerCase();
+        const next = lines[i + 1] || '';
+        const pair = parsePair(lines[i]) || parsePair(next);
+        if (!pair) continue;
+
+        if (low.includes('topa sahip') || low.includes('possession')) out.poss = pair;
+        else if (low.includes('beklenen gol') || low === 'xg') out.xg = pair;
+        else if (low.includes('xgot')) out.xgot = pair;
+        else if (low.includes('büyük şans') || low.includes('big chance')) out.bigChances = pair;
+        else if (low.includes('toplam şut') || low.includes('total shot')) out.shots = pair;
+        else if (low.includes('isabetli şut') || low.includes('shots on target')) out.sot = pair;
+        else if (low.includes('ceza sahası içi') || low.includes('shots inside box')) out.boxShots = pair;
+        else if (low.includes('ceza sahasına gir') || low.includes('final third') || low.includes('box entries')) out.boxEntries = pair;
+        else if (low.includes('korner') || low.includes('corner')) out.corners = pair;
+        else if (low.includes('sarı kart') || low.includes('yellow card')) out.yellow = pair;
+        else if (low.includes('kırmızı kart') || low.includes('red card')) out.red = pair;
+      }
+
+      const ftMatch = rawText.match(/(?:MS|FT|Maç Sonu)[:\s-]*(\d+)\s*[-–:]\s*(\d+)/i);
+      if (ftMatch) {
+        out.hg = Number(ftMatch[1]);
+        out.ag = Number(ftMatch[2]);
+      }
+
+      const htMatch = rawText.match(/(?:İY|HT|İlk Yarı)[:\s-]*(\d+)\s*[-–:]\s*(\d+)/i);
+      if (htMatch) {
+        out.htHg = Number(htMatch[1]);
+        out.htAg = Number(htMatch[2]);
+      }
+
+      return out;
+    }
+
+    document.getElementById('openMatchResultBtn').addEventListener('click', () => {
+      const targetMatch = getMatchById(activeMatchId);
+      if (!targetMatch) return;
+      const panel = document.getElementById('matchResultPanel');
+      panel.classList.remove('hide');
+
+      const hName = APP.teams[targetMatch.h];
+      const aName = APP.teams[targetMatch.a];
+      const act = targetMatch.actual || {};
+      const st = act.stats || {};
+
+      const autoHXg = st.hXg ?? calcAutoXg(st.hShots ?? 12, st.hSot ?? 4, st.hPoss ?? 50, st.hBigChances ?? 1, st.hBoxShots ?? 6);
+      const autoAXg = st.aXg ?? calcAutoXg(st.aShots ?? 12, st.aSot ?? 4, st.aPoss ?? 50, st.aBigChances ?? 1, st.aBoxShots ?? 6);
+
+      panel.innerHTML = `
+        <div class="head">
+          <b>MAÇ SONUCU &amp; MANUEL / SOFASCORE GİRİŞİ</b>
+          <small class="mono">${hName} vs ${aName}</small>
+        </div>
+
+        <div style="margin-bottom:14px;">
+          <div style="font-size:11px; color:var(--gold); font-weight:700; margin-bottom:6px;">SOFASCORE AKILLI YAPIŞTIR (İSTEĞE BAĞLI)</div>
+          <textarea id="smartPasteInput" class="smart-paste-box mono" placeholder="İstersen Sofascore istatistik metnini yapıştırabilir veya doğrudan aşağıdaki kutulara manuel veri girebilirsin..."></textarea>
+          <div style="display:flex; justify-content:flex-end; margin-top:8px;">
+            <button class="week-btn mono" id="applySmartPasteBtn" style="border-color:var(--gold); color:var(--gold-bright);">METNİ OTOMATİK AYRIŞTIR &amp; DOLDUR</button>
+          </div>
+        </div>
+
+        <div class="res-form-grid mono">
+          <div class="control-box">
+            <h4 style="color:var(--gold);">${hName} (EV SAHİBİ)</h4>
+            <div class="stat-input-row"><input type="number" inputmode="numeric" id="inHg" min="0" max="15" value="${act.hg ?? ''}" placeholder="MS Gol" /><span>MAÇ SONU (FT)</span><input type="number" inputmode="numeric" id="inAg" min="0" max="15" value="${act.ag ?? ''}" placeholder="MS Gol" /></div>
+            <div class="stat-input-row"><input type="number" inputmode="numeric" id="inHtHg" min="0" max="10" value="${act.htHg ?? ''}" placeholder="İY Gol" /><span>İLK YARI (HT)</span><input type="number" inputmode="numeric" id="inHtAg" min="0" max="10" value="${act.htAg ?? ''}" placeholder="İY Gol" /></div>
+            <div class="stat-input-row"><input type="number" inputmode="numeric" id="inHPoss" min="10" max="90" value="${st.hPoss ?? 50}" /><span>TOPLA OYNAMA %</span><input type="number" inputmode="numeric" id="inAPoss" min="10" max="90" value="${st.aPoss ?? 50}" /></div>
+            <div class="stat-input-row"><input type="number" inputmode="decimal" step="0.01" id="inHXg" value="${autoHXg}" /><span>GOL BEKLENTİSİ (xG)</span><input type="number" inputmode="decimal" step="0.01" id="inAXg" value="${autoAXg}" /></div>
+            <div class="stat-input-row"><input type="number" inputmode="decimal" step="0.01" id="inHXgot" value="${st.hXgot ?? 0}" /><span>İSABETLİ ŞUT xG (xGOT)</span><input type="number" inputmode="decimal" step="0.01" id="inAXgot" value="${st.aXgot ?? 0}" /></div>
+            <div class="stat-input-row"><input type="number" inputmode="numeric" min="0" id="inHBig" value="${st.hBigChances ?? 0}" /><span>BÜYÜK ŞANS</span><input type="number" inputmode="numeric" id="inABig" value="${st.aBigChances ?? 0}" /></div>
+          </div>
+
+          <div class="control-box">
+            <h4 style="color:var(--sky);">${aName} (DEPLASMAN)</h4>
+            <div class="stat-input-row"><input type="number" inputmode="numeric" min="0" id="inHShots" value="${st.hShots ?? 10}" /><span>TOPLAM ŞUT</span><input type="number" inputmode="numeric" min="0" id="inAShots" value="${st.aShots ?? 10}" /></div>
+            <div class="stat-input-row"><input type="number" inputmode="numeric" min="0" id="inHSot" value="${st.hSot ?? 3}" /><span>İSABETLİ ŞUT</span><input type="number" inputmode="numeric" min="0" id="inASot" value="${st.aSot ?? 3}" /></div>
+            <div class="stat-input-row"><input type="number" inputmode="numeric" min="0" id="inHBoxShots" value="${st.hBoxShots ?? 5}" /><span>CEZA SAHASI İÇİ ŞUT</span><input type="number" inputmode="numeric" min="0" id="inABoxShots" value="${st.aBoxShots ?? 5}" /></div>
+            <div class="stat-input-row"><input type="number" inputmode="numeric" min="0" id="inHBoxEnt" value="${st.hBoxEntries ?? 40}" /><span>CEZA SAHASINA GİRME</span><input type="number" inputmode="numeric" min="0" id="inABoxEnt" value="${st.aBoxEntries ?? 40}" /></div>
+            <div class="stat-input-row"><input type="number" inputmode="numeric" min="0" id="inHCorners" value="${st.hCorners ?? 4}" /><span>KORNER</span><input type="number" inputmode="numeric" min="0" id="inACorners" value="${st.aCorners ?? 4}" /></div>
+            <div class="stat-input-row"><input type="number" inputmode="numeric" min="0" id="inHYellow" value="${st.hYellow ?? 2}" /><span>SARI KART</span><input type="number" inputmode="numeric" min="0" id="inAYellow" value="${st.aYellow ?? 2}" /></div>
+            <div class="stat-input-row"><input type="number" inputmode="numeric" min="0" id="inHRed" value="${st.hRed ?? 0}" /><span>KIRMIZI KART</span><input type="number" inputmode="numeric" min="0" id="inARed" value="${st.aRed ?? 0}" /></div>
+          </div>
+        </div>
+
+        <div class="right" style="gap:10px; flex-wrap:wrap;">
+          <button class="action" id="recalcAutoXgBtn" style="background:#161e27; color:var(--gold-bright); border:1px solid #6d5632; box-shadow:none;">ŞUTTAN xG HESAPLA</button>
+          <button class="action" id="saveMatchResultBtn">SONUCU KAYDET &amp; HAFIZAYI GÜNCELLE</button>
+        </div>
+        <div id="matchResultFeedback"></div>
+      `;
+
+      const recalcInputs = () => {
+        document.getElementById('inHXg').value = calcAutoXg(
+          document.getElementById('inHShots').value, document.getElementById('inHSot').value,
+          document.getElementById('inHPoss').value, document.getElementById('inHBig').value,
+          document.getElementById('inHBoxShots').value
+        );
+        document.getElementById('inAXg').value = calcAutoXg(
+          document.getElementById('inAShots').value, document.getElementById('inASot').value,
+          document.getElementById('inAPoss').value, document.getElementById('inABig').value,
+          document.getElementById('inABoxShots').value
+        );
+      };
+
+      document.getElementById('recalcAutoXgBtn').addEventListener('click', recalcInputs);
+      ['inHShots', 'inHSot', 'inHPoss', 'inHBig', 'inHBoxShots', 'inAShots', 'inASot', 'inAPoss', 'inABig', 'inABoxShots'].forEach(id => {
+        document.getElementById(id).addEventListener('change', recalcInputs);
+      });
+
+      document.getElementById('applySmartPasteBtn').addEventListener('click', () => {
+        const parsed = parseSofascoreText(document.getElementById('smartPasteInput').value || '');
+        if (parsed.hg !== undefined) document.getElementById('inHg').value = parsed.hg;
+        if (parsed.ag !== undefined) document.getElementById('inAg').value = parsed.ag;
+        if (parsed.htHg !== undefined) document.getElementById('inHtHg').value = parsed.htHg;
+        if (parsed.htAg !== undefined) document.getElementById('inHtAg').value = parsed.htAg;
+        if (parsed.poss) { document.getElementById('inHPoss').value = parsed.poss.h; document.getElementById('inAPoss').value = parsed.poss.a; }
+        if (parsed.xg) { document.getElementById('inHXg').value = parsed.xg.h; document.getElementById('inAXg').value = parsed.xg.a; }
+        if (parsed.xgot) { document.getElementById('inHXgot').value = parsed.xgot.h; document.getElementById('inAXgot').value = parsed.xgot.a; }
+        if (parsed.bigChances) { document.getElementById('inHBig').value = parsed.bigChances.h; document.getElementById('inABig').value = parsed.bigChances.a; }
+        if (parsed.shots) { document.getElementById('inHShots').value = parsed.shots.h; document.getElementById('inAShots').value = parsed.shots.a; }
+        if (parsed.sot) { document.getElementById('inHSot').value = parsed.sot.h; document.getElementById('inASot').value = parsed.sot.a; }
+        if (parsed.boxShots) { document.getElementById('inHBoxShots').value = parsed.boxShots.h; document.getElementById('inABoxShots').value = parsed.boxShots.a; }
+        if (parsed.boxEntries) { document.getElementById('inHBoxEnt').value = parsed.boxEntries.h; document.getElementById('inABoxEnt').value = parsed.boxEntries.a; }
+        if (parsed.corners) { document.getElementById('inHCorners').value = parsed.corners.h; document.getElementById('inACorners').value = parsed.corners.a; }
+        if (parsed.yellow) { document.getElementById('inHYellow').value = parsed.yellow.h; document.getElementById('inAYellow').value = parsed.yellow.a; }
+        if (parsed.red) { document.getElementById('inHRed').value = parsed.red.h; document.getElementById('inARed').value = parsed.red.a; }
+
+        document.getElementById('matchResultFeedback').innerHTML = `<div class="toast-msg mono">İstatistikler kutulara aktarıldı. "SONUCU KAYDET" butonuna basabilirsin.</div>`;
+      });
+
+      document.getElementById('saveMatchResultBtn').addEventListener('click', () => {
+        const currentTarget = getMatchById(activeMatchId);
+        if (!currentTarget) return;
+
+        const hgVal = document.getElementById('inHg').value;
+        const agVal = document.getElementById('inAg').value;
+        if (hgVal === '' || agVal === '') {
+          document.getElementById('matchResultFeedback').innerHTML = `<div class="toast-msg mono" style="color:var(--red); border-color:rgba(224,108,117,0.4); background:rgba(224,108,117,0.1);">Lütfen ev sahibi ve deplasman maç sonu gollerini gir.</div>`;
+          return;
+        }
+
+        const hg = Math.max(0, Number(hgVal));
+        const ag = Math.max(0, Number(agVal));
+        const htHgRaw = document.getElementById('inHtHg').value;
+        const htAgRaw = document.getElementById('inHtAg').value;
+        const hYellow = Math.max(0, Number(document.getElementById('inHYellow').value || 0));
+        const aYellow = Math.max(0, Number(document.getElementById('inAYellow').value || 0));
+        const hRed = Math.max(0, Number(document.getElementById('inHRed').value || 0));
+        const aRed = Math.max(0, Number(document.getElementById('inARed').value || 0));
+
+        currentTarget.actual = {
+          hg,
+          ag,
+          htHg: htHgRaw === '' ? null : Math.max(0, Number(htHgRaw)),
+          htAg: htAgRaw === '' ? null : Math.max(0, Number(htAgRaw)),
+          stats: {
+            hPoss: Number(document.getElementById('inHPoss').value || 50),
+            aPoss: Number(document.getElementById('inAPoss').value || 50),
+            hXg: Number(document.getElementById('inHXg').value || 1.0),
+            aXg: Number(document.getElementById('inAXg').value || 1.0),
+            hXgot: Number(document.getElementById('inHXgot').value || 0),
+            aXgot: Number(document.getElementById('inAXgot').value || 0),
+            hBigChances: Number(document.getElementById('inHBig').value || 0),
+            aBigChances: Number(document.getElementById('inABig').value || 0),
+            hShots: Number(document.getElementById('inHShots').value || 10),
+            aShots: Number(document.getElementById('inAShots').value || 10),
+            hSot: Number(document.getElementById('inHSot').value || 3),
+            aSot: Number(document.getElementById('inASot').value || 3),
+            hBoxShots: Number(document.getElementById('inHBoxShots').value || 5),
+            aBoxShots: Number(document.getElementById('inABoxShots').value || 5),
+            hBoxEntries: Number(document.getElementById('inHBoxEnt').value || 40),
+            aBoxEntries: Number(document.getElementById('inABoxEnt').value || 40),
+            hCorners: Number(document.getElementById('inHCorners').value || 4),
+            aCorners: Number(document.getElementById('inACorners').value || 4),
+            hYellow, aYellow, hRed, aRed,
+            hCards: hYellow + hRed,
+            aCards: aYellow + aRed
+          }
+        };
+        currentTarget.time = "Tamamlandı";
+        saveState();
+
+        document.getElementById('matchResultFeedback').innerHTML = `<div class="toast-msg mono">${hName} ${hg} - ${ag} ${aName} kaydedildi!</div>`;
+        openMatch(currentTarget.id);
+        document.getElementById('matchResultPanel').classList.remove('hide');
+      });
+    });
+
+    function renderFormGraphHtml(hTeam, aTeam, refWeek) {
+      const renderTeamRow = (t) => {
+        const last5 = (t.recentMatches || []).slice(-5);
+        const pts5 = last5.reduce((s, x) => s + (x.res === 'W' ? 3 : x.res === 'D' ? 1 : 0), 0);
+        const pills = last5.length
+          ? last5.map(m => {
+              const trChar = m.res === 'W' ? 'G' : (m.res === 'D' ? 'B' : 'M');
+              return `<span class="fpill fpill-${m.res} mono" title="${m.week}.H vs ${m.opp} (${m.score})">${trChar}</span>`;
+            }).join('')
+          : `<span class="mono" style="font-size:10px; color:var(--muted);">Henüz maç yok</span>`;
+
+        return `
+          <div class="form-team-row">
+            <div>
+              <b style="font-size:12px; color:#fff;">${t.name}</b>
+              <span class="mono" style="display:block; font-size:10px; color:var(--muted);">Son ${last5.length} Maç: ${pts5} P</span>
+            </div>
+            <div class="form-pills">${pills}</div>
+          </div>
+        `;
+      };
+
+      return `
+        <div class="form-box">
+          <div class="head" style="margin-bottom:6px;">
+            <b>FORM GRAFİĞİ (SON 5 MAÇ)</b>
+            <small class="mono">${refWeek}. HAFTA ÖNCESİ</small>
+          </div>
+          ${renderTeamRow(hTeam)}
+          ${renderTeamRow(aTeam)}
+        </div>
+      `;
+    }
+
+    function buildAnalysisComment(res) {
+      const { h, a, lambdaH, lambdaA, p1, p2, pO25, pBtts, bestPick, topScore } = res;
+      const totLambda = (lambdaH + lambdaA).toFixed(2);
+      const favText = p1 > p2 + 0.08
+        ? `${h.name} iç sahadaki hücum üretimi (${h.hXGF.toFixed(2)} xG) ve saha avantajıyla bir adım önde görünüyor.`
+        : (p2 > p1 + 0.08
+          ? `${a.name} deplasman performansıyla (${a.aXGF.toFixed(2)} xG) ev sahibine karşı üstünlük kurmaya daha yakın duruyor.`
+          : `${h.name} ve ${a.name} arasındaki güç dengesi oldukça yakın ve başa baş bir mücadele öne çıkıyor.`);
+
+      const goalText = pO25 >= 0.56
+        ? `İki takımın toplam gol beklentisi (${totLambda}) maçı 2.5 ÜST bandına yaklaştırıyor.`
+        : (pO25 <= 0.43
+          ? `Savunma dengeleri ve ${totLambda} seviyesindeki beklenen gol ortalaması 2.5 ALT senaryosunu destekliyor.`
+          : `Beklenen toplam gol (${totLambda}) orta bantta şekilleniyor.`);
+
+      const bttsText = pBtts >= 0.56
+        ? `İki ekibin de gol bulma ihtimali (%${(pBtts * 100).toFixed(0)}) yüksek olduğu için KG VAR seçeneği öne çıkıyor.`
+        : `Karşılıklı gol ihtimali (%${(pBtts * 100).toFixed(0)}) sınırlı görünüyor.`;
+
+      return `${favText} ${goalText} ${bttsText} Ana piyasa <b>${bestPick.code}</b>, en uyumlu skor tahmini ise <b>${topScore.hg} - ${topScore.ag}</b> (%${(topScore.p * 100).toFixed(1)}).`;
+    }
+
+    function renderAnalysisResult(mode = 'full') {
+      const targetMatch = getMatchById(activeMatchId);
+      if (!targetMatch) return;
+      const adjH = Number(document.getElementById('inHomeSquad').value || 0);
+      const adjA = Number(document.getElementById('inAwaySquad').value || 0);
+      const odds = {
+        o1: Math.max(1.01, Number(document.getElementById('odd1').value || 2.10)),
+        oX: Math.max(1.01, Number(document.getElementById('oddX').value || 3.40)),
+        o2: Math.max(1.01, Number(document.getElementById('odd2').value || 3.30))
+      };
+
+      targetMatch.odds = odds;
+      const res = runMatchModel(targetMatch, adjH, adjA, odds);
+
+      targetMatch.pred = {
+        hg: res.topScore.hg,
+        ag: res.topScore.ag,
+        pick: res.bestPick.code,
+        prob: res.topScore.p,
+        lh: res.lambdaH,
+        la: res.lambdaA
+      };
+      saveState();
+
+      const resultPanel = document.getElementById('result');
+      resultPanel.classList.remove('hide');
+
+      const renderEvBadge = (ev) => {
+        const pct = (ev * 100).toFixed(1);
+        return ev > 0.03
+          ? `<span class="ev-badge ev-pos mono">+%${pct} VALUE (+EV)</span>`
+          : `<span class="ev-badge ev-neg mono">%${pct} EV</span>`;
+      };
+
+      const verdictHtml = res.bestVal.ev > 0.03
+        ? `<div class="verdict-banner verdict-val">
+             <div>
+               <b style="font-size:12px; letter-spacing:0.8px;">DEĞERLİ ORAN (VALUE BET) TESPİT EDİLDİ</b>
+               <div class="mono" style="font-size:11px; margin-top:2px;">Önerilen Seçenek: <b>${res.bestVal.label}</b> · Model Olasılığı: %${(res.bestVal.prob * 100).toFixed(1)} · Oran: ${res.bestVal.odd.toFixed(2)}</div>
+             </div>
+             <span class="mono" style="font-weight:800; font-size:13px;">+%${(res.bestVal.ev * 100).toFixed(1)} EV</span>
+           </div>`
+        : `<div class="verdict-banner verdict-noval">
+             <div>
+               <b style="font-size:12px; letter-spacing:0.8px;">PİYASA ORANLARI DENGELİ / BELİRGİN +EV YOK</b>
+               <div class="mono" style="font-size:11px; margin-top:2px;">En yakın seçenek: ${res.bestVal.label} (%${(res.bestVal.ev * 100).toFixed(1)} EV) · Ana Tahmin: <b>${res.bestPick.code}</b></div>
+             </div>
+             <span class="mono" style="font-weight:700; font-size:12px;">TEMKİNLİ</span>
+           </div>`;
+
+      const topScoresHtml = res.matrix.slice(0, 6).map(s => `
+        <div class="score mono">
+          <span><b>${s.hg} - ${s.ag}</b></span>
+          <span>%${(s.p * 100).toFixed(1)}</span>
+        </div>
+      `).join('');
+
+      const commentHtml = `<div class="analysis-comment">${buildAnalysisComment(res)}</div>`;
+      const formGraphHtml = renderFormGraphHtml(res.h, res.a, targetMatch.week);
+
+      if (mode === 'score') {
+        resultPanel.innerHTML = `
+          <div class="head">
+            <b>SKOR &amp; PİYASA TAHMİN ÇIKTISI</b>
+            <span class="tag mono">ÖNERİ: ${res.bestPick.code} · SKOR: ${res.topScore.hg} - ${res.topScore.ag}</span>
+          </div>
+          <div class="probs mono">
+            <div class="prob"><small>ÖNERİLEN TAHMİN</small><b>${res.bestPick.code}</b><em>Olasılık: %${(res.bestPick.prob * 100).toFixed(1)}</em><div class="bar"><i style="width:${Math.min(100, res.bestPick.prob * 100)}%"></i></div></div>
+            <div class="prob"><small>EN OLASI SKOR</small><b>${res.topScore.hg} - ${res.topScore.ag}</b><em>Skor İhtimali: %${(res.topScore.p * 100).toFixed(1)}</em><div class="bar"><i style="width:${Math.min(100, res.topScore.p * 100 * 4)}%"></i></div></div>
+            <div class="prob"><small>BEKLENEN GOL (λ)</small><b>${res.lambdaH.toFixed(2)} - ${res.lambdaA.toFixed(2)}</b><em>Toplam: ${(res.lambdaH + res.lambdaA).toFixed(2)} Gol</em><div class="bar"><i style="width:${Math.min(100, (res.lambdaH + res.lambdaA) * 20)}%"></i></div></div>
+          </div>
+          ${commentHtml}
+          <div class="twocol">
+            <div>
+              <div class="head" style="margin-bottom:8px;"><b>EN OLASI SKORLAR</b><small class="mono">DIXON-COLES</small></div>
+              ${topScoresHtml}
+            </div>
+            <div>
+              ${formGraphHtml}
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      resultPanel.innerHTML = `
+        <div class="head">
+          <b>OLASILIK DAĞILIMI &amp; PİYASA ANALİZİ</b>
+          <span class="tag mono">ÖNERİ: ${res.bestPick.code} · λ: ${res.lambdaH.toFixed(2)} - ${res.lambdaA.toFixed(2)}</span>
+        </div>
+
+        <div class="probs mono">
+          <div class="prob">
+            <small>MS 1 · ${res.h.name.toUpperCase()}</small>
+            <b>%${(res.p1 * 100).toFixed(1)}</b>
+            <em>Adil Oran: ${res.fair1} · Piyasa: ${odds.o1.toFixed(2)}</em>
+            <div class="bar"><i style="width:${(res.p1 * 100).toFixed(1)}%"></i></div>
+            ${renderEvBadge(res.ev1)}
+          </div>
+          <div class="prob">
+            <small>MS X · BERABERLİK</small>
+            <b>%${(res.pX * 100).toFixed(1)}</b>
+            <em>Adil Oran: ${res.fairX} · Piyasa: ${odds.oX.toFixed(2)}</em>
+            <div class="bar"><i style="width:${(res.pX * 100).toFixed(1)}%"></i></div>
+            ${renderEvBadge(res.evX)}
+          </div>
+          <div class="prob">
+            <small>MS 2 · ${res.a.name.toUpperCase()}</small>
+            <b>%${(res.p2 * 100).toFixed(1)}</b>
+            <em>Adil Oran: ${res.fair2} · Piyasa: ${odds.o2.toFixed(2)}</em>
+            <div class="bar"><i style="width:${(res.p2 * 100).toFixed(1)}%"></i></div>
+            ${renderEvBadge(res.ev2)}
+          </div>
+        </div>
+
+        ${commentHtml}
+        ${verdictHtml}
+
+        <div class="twocol">
+          <div>
+            <div class="head" style="margin-bottom:10px;"><b>GOL, İLK YARI, KORNER &amp; KART</b><small>TÜM PİYASALAR</small></div>
+            <div class="market"><small>Öne Çıkan Tahmin</small><b class="mono" style="color:var(--green)">${res.bestPick.code} (%${(res.bestPick.prob * 100).toFixed(1)})</b></div>
+            <div class="market"><small>2.5 Gol Üst / Alt</small><b class="mono">%${(res.pO25 * 100).toFixed(1)} ÜST · %${((1 - res.pO25) * 100).toFixed(1)} ALT</b></div>
+            <div class="market"><small>3.5 Gol Üst</small><b class="mono">%${(res.pO35 * 100).toFixed(1)}</b></div>
+            <div class="market"><small>KG Var (Karşılıklı Gol)</small><b class="mono">%${(res.pBtts * 100).toFixed(1)}</b></div>
+            <div class="market"><small>İlk Yarı (İY 1 / X / 2)</small><b class="mono">%${(res.htP1 * 100).toFixed(0)} / %${(res.htPX * 100).toFixed(0)} / %${(res.htP2 * 100).toFixed(0)}</b></div>
+            <div class="market"><small>İlk Yarı 0.5 / 1.5 Üst</small><b class="mono">%${(res.htO05 * 100).toFixed(0)} · %${(res.htO15 * 100).toFixed(0)}</b></div>
+            <div class="market"><small>Beklenen Korner</small><b class="mono">${res.expCorners.toFixed(1)} Korner</b></div>
+            <div class="market"><small>Beklenen Sarı / Kırmızı Kart</small><b class="mono">${res.expYellow.toFixed(1)} Sarı · ${res.expRed.toFixed(2)} Kırmızı (${res.expCards.toFixed(1)})</b></div>
+          </div>
+
+          <div>
+            <div class="head" style="margin-bottom:10px;"><b>EN OLASI SKORLAR</b><small class="mono">DIXON-COLES</small></div>
+            ${topScoresHtml}
+            ${formGraphHtml}
+          </div>
+        </div>
+
+        <div class="footnote mono">
+          Tahmin haftalık fikstür kartlarına otomatik işlendi. Gerçek skor girildiğinde isabet durumu anında hesaplanır.
+        </div>
+      `;
+    }
+
+    document.getElementById('analyze').addEventListener('click', () => renderAnalysisResult('full'));
+    document.getElementById('scorePredict').addEventListener('click', () => renderAnalysisResult('score'));
+
+    renderHome();
+  </script>
+</body>
+</html>
